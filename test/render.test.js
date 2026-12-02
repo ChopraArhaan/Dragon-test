@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { STAGES, MOODS, derivePet } from '../src/pet.js';
+import { renderCard } from '../src/templates/card.js';
+import { STAGE_PALETTES, SCENES, UI } from '../src/templates/palette.js';
+import { validateSvg } from '../src/svg-check.js';
+
+const fixturePath = path.resolve('test/fixtures/github-data.json');
+const baseFixture = JSON.parse(await fs.readFile(fixturePath, 'utf8'));
+const now = new Date('2026-11-18T12:55:00.000Z');
+const timeZone = 'Asia/Kolkata';
+
+const MOOD_OVERRIDES = {
+  asleep: { daysSinceLastCommit: 20, commitsToday: 0 },
+  sulking: { daysSinceLastCommit: 8, commitsToday: 0 },
+  hungry: { daysSinceLastCommit: 4, commitsToday: 0 },
+  peckish: { daysSinceLastCommit: 1, commitsToday: 0 },
+  onFire: { daysSinceLastCommit: 0, commitsToday: 12 },
+  hyper: { daysSinceLastCommit: 0, commitsToday: 6 },
+  happy: { daysSinceLastCommit: 0, commitsToday: 2 },
+  sleepy: { daysSinceLastCommit: 0, commitsToday: 0 }
+};
+
+test('every palette entry is a defined hex color', () => {
+  for (const [key, val] of Object.entries(UI)) {
+    assert.match(val, /^#[0-9A-Fa-f]{6}$/, `UI.${key} should be hex`);
+  }
+  for (const stage of STAGES) {
+    const pal = STAGE_PALETTES[stage.id];
+    assert.ok(pal, `Missing STAGE_PALETTES.${stage.id}`);
+    for (const [k, v] of Object.entries(pal)) {
+      assert.match(v, /^#[0-9A-Fa-f]{6}$/, `STAGE_PALETTES.${stage.id}.${k} should be hex`);
+    }
+  }
+  for (const [sceneId, scene] of Object.entries(SCENES)) {
+    for (const [k, v] of Object.entries(scene)) {
+      assert.match(v, /^#[0-9A-Fa-f]{6}$/, `SCENES.${sceneId}.${k} should be hex`);
+    }
+  }
+});
+
+test('every stage x mood combination renders valid XML without undefined', () => {
+  for (const stage of STAGES) {
+    for (const moodId of Object.keys(MOODS)) {
+      const data = {
+        ...baseFixture,
+        totalCommits: stage.min + 5,
+        ...MOOD_OVERRIDES[moodId],
+        generatedAt: now.toISOString()
+      };
+      const pet = derivePet(data, null, now);
+      assert.equal(pet.growth.id, stage.id);
+      assert.equal(pet.mood.id, moodId);
+
+      const svg = renderCard({ data, pet, now, timeZone });
+      const check = validateSvg(svg);
+      assert.ok(check.ok, `${stage.id} x ${moodId} failed: ${check.errors.join('; ')}`);
+      assert.ok(!svg.includes('undefined'), `${stage.id} x ${moodId} contains "undefined"`);
+      assert.ok(!svg.includes('NaN'), `${stage.id} x ${moodId} contains "NaN"`);
+    }
+  }
+});

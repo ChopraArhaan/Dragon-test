@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "preview": "node scripts/preview.js",
+    "check:svg": "node scripts/check-svg.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

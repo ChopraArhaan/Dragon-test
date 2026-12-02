@@ -7,23 +7,26 @@ import { readState, writeState } from './state.js';
 import { resolveTimeZone } from './time.js';
 
 const now = new Date();
+const useMock = process.argv.includes('--mock');
 const token = process.env.PET_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const login = process.env.PET_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || process.env.GITHUB_ACTOR;
 const timeZone = resolveTimeZone(process.env.PET_TIMEZONE);
 const outputPath = path.resolve(process.env.PET_OUTPUT || 'assets/pet.svg');
 const statePath = path.resolve(process.env.PET_STATE || 'assets/pet-state.json');
 
-if (!token) {
+if (!useMock && !token) {
   console.error('Missing GitHub token. Set GITHUB_TOKEN (the workflow provides it) or PET_TOKEN.');
   process.exit(1);
 }
-if (!login) {
+if (!useMock && !login) {
   console.error('Missing GitHub username. Set PET_USERNAME, or run inside GitHub Actions with GITHUB_REPOSITORY_OWNER set.');
   process.exit(1);
 }
 
 const previous = await readState(statePath);
-const data = await collectGitHubData({ token, login, now, timeZone });
+const data = useMock
+  ? JSON.parse(await fs.readFile(path.resolve('test/fixtures/github-data.json'), 'utf8'))
+  : await collectGitHubData({ token, login, now, timeZone });
 data.generatedAt = now.toISOString();
 const pet = derivePet(data, previous, now);
 const svg = renderCard({ data, pet, now, timeZone });

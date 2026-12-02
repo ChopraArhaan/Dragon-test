@@ -66,7 +66,7 @@ function mouthMarkup(geo, palette, mood, accessories) {
     const width = mood === 'onFire' ? 12 : 10;
     return [
       pixelRoundRect(x, y - 1, width, 7, 2, palette.outline),
-      pixelRoundRect(x + 1, y, width - 2, 2, '#7D2D36'),
+      pixelRoundRect(x + 1, y, width - 2, 2, 1, '#7D2D36'),
       rect(x + 2, y + 2, width - 4, 3, '#E76470'),
       rect(x + 2, y - 1, 2, 2, '#FFF3D2'),
       rect(x + width - 4, y - 1, 2, 2, '#FFF3D2')

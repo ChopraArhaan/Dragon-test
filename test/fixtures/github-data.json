@@ -1,0 +1,50 @@
+{
+  "login": "octocat",
+  "name": "The Octocat",
+  "avatarUrl": "",
+  "createdAt": "2011-01-25T18:44:36Z",
+  "followers": 87,
+  "publicRepos": 8,
+  "totalStars": 412,
+  "totalCommits": 320,
+  "commitsToday": 3,
+  "commits7d": 14,
+  "currentStreak": 7,
+  "longestStreak": 31,
+  "activeDays": 280,
+  "daysSinceLastCommit": 0,
+  "latestCommit": {
+    "timestamp": 1795006200000,
+    "iso": "2026-11-18T12:50:00.000Z",
+    "offsetMinutes": 330,
+    "localDate": "2026-11-18",
+    "localHour": 18,
+    "localMinute": 20,
+    "localWeekday": 3,
+    "sha": "abc123",
+    "message": "feat: teach the dragon to fly",
+    "repo": "octocat/octocat",
+    "url": "https://github.com/octocat/octocat/commit/abc123",
+    "daysAgo": 0
+  },
+  "weekly": {
+    "weekStart": "2026-11-16",
+    "prsOpened": 2,
+    "prsMerged": 1,
+    "issuesClosed": 1,
+    "reviews": 3
+  },
+  "language": {
+    "name": "Python",
+    "percent": 46,
+    "bytes": 46000,
+    "color": "#3572A5",
+    "top": [
+      { "name": "Python", "percent": 46, "bytes": 46000, "color": "#3572A5" },
+      { "name": "JavaScript", "percent": 32, "bytes": 32000, "color": "#F1E05A" }
+    ]
+  },
+  "streakSource": "contributions graph",
+  "contributionDays": 320,
+  "warnings": []
+}
