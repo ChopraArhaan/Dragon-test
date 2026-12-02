@@ -42,6 +42,9 @@ jobs:
           PET_TIMEZONE: ${{ vars.PET_TIMEZONE || 'UTC' }}
         run: node src/index.js
 
+      - name: Validate generated SVG
+        run: npm run check:svg
+
       - name: Commit the updated SVG
         run: |
           git config user.name "github-actions[bot]"
@@ -49,6 +52,14 @@ jobs:
           git add assets/pet.svg assets/pet-state.json
           if git diff --cached --quiet; then
             echo "No dragon changes today."
+            LAST_TS=$(git log -1 --format=%ct 2>/dev/null || echo 0)
+            NOW_TS=$(date +%s)
+            AGE_DAYS=$(( (NOW_TS - LAST_TS) / 86400 ))
+            if [ "$AGE_DAYS" -ge 45 ]; then
+              echo "Last commit was ${AGE_DAYS}d ago; creating keep-alive commit."
+              git commit --allow-empty -m "chore: keep scheduled workflow alive [skip ci]"
+              git push
+            fi
             exit 0
           fi
           git commit -m "chore: update profile dragon [skip ci]"
