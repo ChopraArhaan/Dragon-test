@@ -203,12 +203,14 @@ authored.
 
 ## 5. Data sources and limitations
 
-- **Commits today / 7 days / latest commit:** GitHub Search API for commits,
-  filtered by the commit's own date offset so a 00:29 commit in `+05:30` still
-  counts as today.
+- **Commits today / 7 days / latest commit:** GitHub Search API for commits.
+  Because GitHub's `author-date:>=` filter evaluates against UTC, the script
+  queries one extra day back and filters results locally using each commit's own
+  UTC offset so a 01:56 commit in `+05:30` counts on the right local day.
 - **Lifetime commits / current streak / longest streak:** GitHub GraphQL
   `contributionsCollection` summed across every contribution year. Streaks are
-  built from the daily contribution calendar.
+  built from the daily contribution calendar (all contributions: commits, PRs,
+  issues, and reviews — labelled `CONTRIB STREAK` / `BEST CONTRIB` on the card).
 - **PRs opened/merged, issues closed:** REST Search API, Monday-to-now.
 - **Reviews this week:** GraphQL `totalPullRequestReviewContributions`.
 - **Stars, followers, languages:** REST users/repos/languages endpoints.

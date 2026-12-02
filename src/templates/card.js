@@ -176,8 +176,8 @@ function sidebar(data, pet, scene, now, timeZone) {
 
   const rows = [
     ['TODAY', compact(data.commitsToday), 'LAST 7 DAYS', compact(data.commits7d)],
-    ['LIFETIME COMMITS', compact(data.totalCommits), 'CURRENT STREAK', `${data.currentStreak}d`],
-    ['BEST STREAK', `${data.longestStreak}d`, 'DAYS OFF', data.daysSinceLastCommit == null ? '—' : `${data.daysSinceLastCommit}d`],
+    ['LIFETIME COMMITS', compact(data.totalCommits), 'CONTRIB STREAK', `${data.currentStreak}d`],
+    ['BEST CONTRIB', `${data.longestStreak}d`, 'DAYS OFF', data.daysSinceLastCommit == null ? '—' : `${data.daysSinceLastCommit}d`],
     ['PRS OPENED', compact(data.weekly.prsOpened), 'PRS MERGED', compact(data.weekly.prsMerged)],
     ['ISSUES CLOSED', compact(data.weekly.issuesClosed), 'REVIEWS', compact(data.weekly.reviews)],
     ['TOTAL STARS', compact(data.totalStars), 'FOLLOWERS', compact(data.followers)],
@@ -237,7 +237,7 @@ function description(data, pet, scene) {
     `${data.name} (@${data.login}) has a ${pet.growth.title} named GitHub dragon.`,
     `Mood: ${pet.mood.label}.`,
     `${data.commitsToday} commits today, ${data.commits7d} in the last 7 days, ${data.totalCommits} lifetime commits.`,
-    `${data.currentStreak}-day current streak, ${data.longestStreak}-day best streak.`,
+    `${data.currentStreak}-day current contribution streak, ${data.longestStreak}-day best contribution streak.`,
     `${data.weekly.prsOpened} pull requests opened, ${data.weekly.prsMerged} merged, ${data.weekly.issuesClosed} issues closed, ${data.weekly.reviews} reviews this week.`,
     `${data.totalStars} stars, ${data.followers} followers.`,
     data.language ? `Most used language: ${data.language.name}.` : '',

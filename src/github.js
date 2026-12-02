@@ -193,7 +193,8 @@ async function fetchCommitSearch(octokit, login, todayKey, warnings) {
       () =>
         octokit.rest.search.commits({
           q: `author:${login} author-date:>=${broadStart}`,
-          ...common
+          ...common,
+          page: 1
         }),
       warnings
     ),
@@ -210,7 +211,26 @@ async function fetchCommitSearch(octokit, login, todayKey, warnings) {
     )
   ]);
 
-  const items = weekResult?.data?.items || [];
+  if (weekResult == null) return null;
+
+  const items = [...(weekResult.data?.items || [])];
+  const totalCount = Number(weekResult.data?.total_count) || items.length;
+  for (let page = 2; page <= 5 && items.length < totalCount; page += 1) {
+    const next = await safe(
+      `commit search (7 days page ${page})`,
+      () =>
+        octokit.rest.search.commits({
+          q: `author:${login} author-date:>=${broadStart}`,
+          ...common,
+          page
+        }),
+      warnings
+    );
+    const nextItems = next?.data?.items || [];
+    if (!nextItems.length) break;
+    items.push(...nextItems);
+  }
+
   const parsedItems = items
     .map((item) => {
       const parsed = parseGitHubDate(item.commit?.author?.date || item.commit?.committer?.date);
@@ -221,11 +241,7 @@ async function fetchCommitSearch(octokit, login, todayKey, warnings) {
   const todayItems = parsedItems.filter(({ parsed }) => parsed.localDate === todayKey);
   const sevenDayItems = parsedItems.filter(({ parsed }) => parsed.localDate >= sevenDayStart);
   const commitsToday = todayItems.length;
-  const commits7d = weekResult
-    ? Number(weekResult.data.total_count) <= items.length
-      ? sevenDayItems.length
-      : Number(weekResult.data.total_count) || sevenDayItems.length
-    : 0;
+  const commits7d = sevenDayItems.length;
 
   let item = latestResult?.data?.items?.[0];
   if (!item) item = items[0];

@@ -5,6 +5,7 @@ import { derivePet, stateFor } from './pet.js';
 import { renderCard } from './templates/card.js';
 import { readState, writeState } from './state.js';
 import { resolveTimeZone } from './time.js';
+import { validateSvg } from './svg-check.js';
 
 const now = new Date();
 const useMock = process.argv.includes('--mock');
@@ -30,10 +31,16 @@ const data = useMock
 data.generatedAt = now.toISOString();
 const pet = derivePet(data, previous, now);
 const svg = renderCard({ data, pet, now, timeZone });
+const check = validateSvg(svg);
+if (!check.ok) {
+  console.error(`Refusing to write invalid SVG:\n- ${check.errors.join('\n- ')}`);
+  process.exit(1);
+}
 const state = stateFor(data, pet, now);
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, svg, 'utf8');
+// Persist state only after the SVG has been written successfully.
 await writeState(statePath, state);
 
 const summary = [
