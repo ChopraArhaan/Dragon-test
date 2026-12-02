@@ -36,7 +36,7 @@ if (!check.ok) {
   console.error(`Refusing to write invalid SVG:\n- ${check.errors.join('\n- ')}`);
   process.exit(1);
 }
-const state = stateFor(data, pet, now);
+const state = stateFor(data, pet, now, previous);
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, svg, 'utf8');

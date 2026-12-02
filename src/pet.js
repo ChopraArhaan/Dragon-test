@@ -202,7 +202,12 @@ export function detectActivity(data, previous) {
 export function derivePet(data, previous, now) {
   const growth = growthFor(data.totalCommits);
   const mood = moodFor(data);
-  const hunger = hungerFor(data);
+  const interactions = previous?.interactions || {};
+  const fedRecently =
+    Boolean(interactions.fedAt) && now.getTime() - Date.parse(interactions.fedAt) < 24 * 3600 * 1000;
+  const pettedRecently =
+    Boolean(interactions.pettedAt) && now.getTime() - Date.parse(interactions.pettedAt) < 24 * 3600 * 1000;
+  const hunger = Math.min(100, hungerFor(data) + (fedRecently ? 25 : 0));
   const activity = detectActivity(data, previous);
   const latest = data.latestCommit;
   const lateNight = Boolean(latest && isLateNight(latest.localHour));
@@ -229,7 +234,7 @@ export function derivePet(data, previous, now) {
     beach: weekend,
     sunglasses: weekend,
     glasses: eventTypes.has('review'),
-    heartEyes: eventTypes.has('newStar'),
+    heartEyes: eventTypes.has('newStar') || pettedRecently,
     flag: eventTypes.has('prOpened'),
     coin: eventTypes.has('issueClosed'),
     partyHat: eventTypes.has('followers'),
@@ -250,6 +255,7 @@ export function derivePet(data, previous, now) {
   const latestClock = latest ? formatClock(latest.localHour, latest.localMinute) : '—';
 
   return {
+    name: previous?.petName || null,
     growth,
     mood,
     hunger,
@@ -306,8 +312,8 @@ export function previousStateShape() {
   };
 }
 
-export function stateFor(data, pet, now) {
-  return {
+export function stateFor(data, pet, now, previous = null) {
+  const next = {
     schemaVersion: 1,
     generatedAt: now.toISOString(),
     login: data.login,
@@ -321,4 +327,7 @@ export function stateFor(data, pet, now) {
     weekly: data.weekly,
     latestCommitAt: data.latestCommit?.timestamp || null
   };
+  if (previous?.petName) next.petName = previous.petName;
+  if (previous?.interactions) next.interactions = previous.interactions;
+  return next;
 }

@@ -4,4 +4,4 @@
 - [x] Phase 2: Fix correctness (`pet-state.json` write order, commit search API accuracy, honest streak labels)
 - [x] Phase 3: Workflow hardening (`.github/workflows/dragon.yml` concurrency, conditional commit, keep-alive, token/timezone)
 - [x] Phase 4: Visual quality (preview inspection, fix visual issues, light/dark `<img>` verification)
-- [ ] Phase 5: Real interactivity (issue templates, README links, `.github/workflows/interact.yml`, sanitization & rate limits, final README sync)
+- [x] Phase 5: Real interactivity (issue templates, README links, `.github/workflows/interact.yml`, sanitization & rate limits, final README sync)

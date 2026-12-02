@@ -1,0 +1,74 @@
+name: Dragon interaction
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: profile-dragon
+  cancel-in-progress: false
+
+jobs:
+  interact:
+    if: startsWith(github.event.issue.title, '[dragon:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout profile repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Process dragon interaction
+        id: interact
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          PET_ALLOW_VISITORS: ${{ vars.PET_ALLOW_VISITORS || 'false' }}
+        run: node src/interact.js
+
+      - name: Regenerate dragon SVG
+        if: steps.interact.outputs.applied == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PET_TOKEN: ${{ secrets.PET_TOKEN }}
+          PET_USERNAME: ${{ github.repository_owner }}
+          PET_TIMEZONE: ${{ vars.PET_TIMEZONE || 'UTC' }}
+        run: |
+          node src/index.js
+          npm run check:svg
+
+      - name: Commit updated dragon
+        if: steps.interact.outputs.applied == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/pet.svg assets/pet-state.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: dragon interaction [skip ci]"
+          git push
+
+      - name: Comment and close issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPLY: ${{ steps.interact.outputs.reply }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "$REPLY"
+          gh issue close "$ISSUE_NUMBER"

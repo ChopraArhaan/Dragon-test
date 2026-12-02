@@ -10,20 +10,25 @@ animations, so it renders in a normal `<img>` tag on GitHub, in both light and
 dark mode. It respects `prefers-reduced-motion`.
 
 ```
-.github/workflows/dragon.yml   daily workflow, commits the new SVG
-assets/pet.svg                 generated card (README embed)
-assets/pet-state.json          tiny state file for streak/reaction changes
-src/index.js                   main Node.js entry point
-src/github.js                  @octokit/rest + GraphQL data collector
-src/pet.js                     growth, mood, hunger, rewards, reactions
-src/time.js                    timezone/date helpers
-src/streak.js                  current + longest streak calculator
-src/templates/stages.js        the five growth-stage templates
-src/templates/moods.js         faces and mood effects
-src/templates/accessories.js   scarves, crowns, glasses, companions, etc.
-src/templates/scenes.js        day/night/sunrise/sunset/beach backgrounds
-src/templates/card.js          composes the full 960x480 SVG
-scripts/preview.js             renders sample cards for every stage/mood/accessory
+.github/workflows/dragon.yml     daily workflow, validates & commits the new SVG
+.github/workflows/interact.yml   issue-driven Feed / Pet / Name interactions
+.github/ISSUE_TEMPLATE/          feed.md, pet.md, name.md issue templates
+assets/pet.svg                   generated card (README embed)
+assets/pet-state.json            state file for streak/reaction/interaction changes
+src/index.js                     main Node.js entry point (supports --mock)
+src/interact.js                  issue action parser, sanitizer, rate limiter
+src/github.js                    @octokit/rest + GraphQL data collector
+src/pet.js                       growth, mood, hunger, rewards, reactions
+src/svg-check.js                 XML, size (<150 KB), and safety validator
+src/time.js                      timezone/date helpers
+src/streak.js                    current + longest streak calculator
+src/templates/stages.js          the five growth-stage templates
+src/templates/moods.js           faces and mood effects
+src/templates/accessories.js     scarves, crowns, glasses, companions, etc.
+src/templates/scenes.js          day/night/sunrise/sunset/beach backgrounds
+src/templates/card.js            composes the full 960x480 SVG
+scripts/preview.js               renders sample cards for every stage/mood/accessory
+scripts/check-svg.js             CLI runner for npm run check:svg
 ```
 
 ## 1. Setup from scratch
@@ -70,7 +75,29 @@ Use a relative path so it works on the profile page:
     width="960"
   />
 </p>
+<p align="center">
+  <a href="https://github.com/ChopraArhaan/Dragon-test/issues/new?template=feed.md">Feed</a> ·
+  <a href="https://github.com/ChopraArhaan/Dragon-test/issues/new?template=pet.md">Pet</a> ·
+  <a href="https://github.com/ChopraArhaan/Dragon-test/issues/new?template=name.md">Name</a>
+</p>
 ```
+
+(Replace `ChopraArhaan/Dragon-test` with your own `<username>/<repo>` if you fork or copy this.)
+
+### Interactive actions (via GitHub Issues)
+
+Because GitHub profile READMEs cannot run JavaScript, the **Feed**, **Pet**, and
+**Name** links open pre-filled GitHub issue templates handled by
+`.github/workflows/interact.yml`:
+
+- **Feed** (`+25` hunger for 24 hours)
+- **Pet** (heart eyes for 24 hours)
+- **Name** (sanitized to `[A-Za-z0-9 _-]`, max 20 characters)
+- **Access control:** Only the repository owner can trigger interactions by
+  default. Set repository variable `PET_ALLOW_VISITORS=true` to allow visitors.
+- **Rate limit:** One interaction per user per hour. The workflow updates
+  `assets/pet-state.json`, regenerates and validates `assets/pet.svg`, commits,
+  comments on the issue, and closes it.
 
 If GitHub's image cache is still showing an old version, add a version query
 after a new commit:
@@ -101,6 +128,13 @@ $env:GITHUB_TOKEN = (gh auth token)
 $env:PET_USERNAME = "your-username"
 $env:PET_TIMEZONE = "Asia/Kolkata"
 npm start
+```
+
+Run offline without a GitHub token using the fixture data in `test/fixtures/`:
+
+```bash
+node src/index.js --mock
+npm run check:svg
 ```
 
 The generated files are `assets/pet.svg` and `assets/pet-state.json`.

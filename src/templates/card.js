@@ -114,7 +114,10 @@ function sceneBadges(scene, pet, p, now, timeZone) {
     year: 'numeric',
     timeZone
   }).format(now).toUpperCase();
-  return `<g>${pixelRoundRect(18, 18, 252, 24, 3, '#0B1523', 'opacity=".82"')}${text(30, 34, `${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`, {
+  const badgeText = pet.name
+    ? clampText(`${pet.name.toUpperCase()} · ${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`, 34)
+    : `${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`;
+  return `<g>${pixelRoundRect(18, 18, 252, 24, 3, '#0B1523', 'opacity=".82"')}${text(30, 34, badgeText, {
     size: 9,
     fill: UI.gold,
     weight: 700,
@@ -234,7 +237,7 @@ function sidebar(data, pet, scene, now, timeZone) {
 
 function description(data, pet, scene) {
   return [
-    `${data.name} (@${data.login}) has a ${pet.growth.title} named GitHub dragon.`,
+    `${data.name} (@${data.login}) has a ${pet.growth.title} named ${pet.name || 'GitHub dragon'}.`,
     `Mood: ${pet.mood.label}.`,
     `${data.commitsToday} commits today, ${data.commits7d} in the last 7 days, ${data.totalCommits} lifetime commits.`,
     `${data.currentStreak}-day current contribution streak, ${data.longestStreak}-day best contribution streak.`,
