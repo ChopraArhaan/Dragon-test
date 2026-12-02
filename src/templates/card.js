@@ -125,13 +125,13 @@ function sceneBadges(scene, pet, p, now, timeZone) {
     weight: 700,
     anchor: 'end',
     letter: 1.4,
-    opacity: 0.72
+    opacity: 0.85
   })}${text(SCENE_WIDTH - 20, 43, date, {
     size: 7.5,
     fill: p.text,
     anchor: 'end',
     letter: 1,
-    opacity: 0.48
+    opacity: 0.72
   })}</g>`;
 }
 
@@ -217,7 +217,7 @@ function sidebar(data, pet, scene, now, timeZone) {
     ${stageMoodBar(pet.growth, pet.mood)}
     ${grid}
     ${rect(652, 440, 288, 1, UI.panelLine, 'opacity=".8"')}
-    ${text(664, 453, rewardLine, {
+    ${text(664, 453, clampText(rewardLine, 48), {
       size: 7.6,
       fill: pet.activeRewards.length ? UI.gold : UI.faint,
       weight: 700,

@@ -197,7 +197,7 @@ function headwear(ctx, egg = false) {
   let out = '';
   if (pet.accessories.crown) out += crown(cx, top, scale);
   if (pet.accessories.partyHat) out += partyHat(cx - 2, top - (pet.accessories.crown ? 4 : 0), scale);
-  if (pet.accessories.nightCap) out += nightCap(cx + 2, top - (pet.accessories.crown ? 2 : 0), scale);
+  else if (pet.accessories.nightCap) out += nightCap(cx + 2, top - (pet.accessories.crown ? 2 : 0), scale);
   return out;
 }
 
@@ -207,14 +207,13 @@ function faceWear(ctx, egg = false) {
   if (egg) {
     if (pet.accessories.glasses) {
       out += `<g transform="translate(-5 -29)">${pixelRoundRect(0, 0, 14, 8, 2, REWARD_COLORS.glasses)}${rect(2, 2, 10, 1.5, REWARD_COLORS.glassesGlow, 'opacity=".8"')}${rect(14, 3, 5, 1.5, REWARD_COLORS.glasses)}</g>`;
-    }
-    if (pet.accessories.sunglasses) {
+    } else if (pet.accessories.sunglasses) {
       out += `<g transform="translate(-7 -30)">${pixelRoundRect(0, 0, 18, 5, 1, '#111827')}${rect(2, 1, 4, 1, '#7BE3FF', 'opacity=".65"')}</g>`;
     }
     return out;
   }
   if (pet.accessories.glasses) out += glasses(geo.eye, geo.snout, ctx.palette);
-  if (pet.accessories.sunglasses) out += sunglasses(geo.eye, geo.snout);
+  else if (pet.accessories.sunglasses) out += sunglasses(geo.eye, geo.snout);
   return out;
 }
 
