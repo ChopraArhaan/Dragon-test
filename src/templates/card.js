@@ -3,6 +3,7 @@ import { esc, rect, pixelRoundRect, text } from './primitives.js';
 import { sceneForNow, formatShortDate } from '../time.js';
 import { renderBackdrop, scenePalette } from './scenes.js';
 import { renderDragon, dragonAnchors } from './stages.js';
+import { vectorDefs } from './dragon-head.js';
 import { hungerBar, confetti } from './effects.js';
 
 const WIDTH = 960;
@@ -278,6 +279,7 @@ export function renderCard({ data, pet, now, timeZone }) {
   const bubble = speech(pet);
 
   const defs = `<defs>
+    ${vectorDefs(ctxPalette(pet))}
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${p.skyTop}"/>
       <stop offset="1" stop-color="${p.skyBottom}"/>
