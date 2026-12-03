@@ -1,12 +1,13 @@
+
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T14:08:45.387Z",
-  "login": "octocat",
-  "totalCommits": 320,
-  "currentStreak": 7,
-  "longestStreak": 31,
-  "totalStars": 412,
-  "followers": 87,
+  "generatedAt": "2026-12-03T09:02:33.093Z",
+  "login": "ChopraArhaan",
+  "totalCommits": 180,
+  "currentStreak": 19,
+  "longestStreak": 19,
+  "totalStars": 8,
+  "followers": 5,
   "hunger": 100,
   "language": "Python",
   "weekly": {
@@ -16,5 +17,5 @@
     "issuesClosed": 1,
     "reviews": 3
   },
-  "latestCommitAt": 1795006200000
+  "latestCommitAt": 1796212214000
 }
