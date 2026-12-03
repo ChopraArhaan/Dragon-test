@@ -1,244 +1,151 @@
 import { REWARD_COLORS } from './palette.js';
-import {
-  rect,
-  pixelRoundRect,
-  pixelCircle,
-  pixelDiamond,
-  pixelHeart,
-  sparkle,
-  flame,
-  gem,
-  pixelLine
-} from './primitives.js';
 
 function crown(cx, top, scale = 1) {
-  const w = 10 * scale;
-  const y = top - 7 * scale;
-  return `<g class="crown">${[
-    rect(cx - w, y + 4 * scale, w * 2, 4 * scale, REWARD_COLORS.crownShade),
-    rect(cx - w, y + 1 * scale, w * 2, 4 * scale, REWARD_COLORS.crown),
-    rect(cx - w, y - 3 * scale, 4 * scale, 5 * scale, REWARD_COLORS.crown),
-    rect(cx - 2 * scale, y - 6 * scale, 4 * scale, 8 * scale, REWARD_COLORS.crown),
-    rect(cx + w - 4 * scale, y - 3 * scale, 4 * scale, 5 * scale, REWARD_COLORS.crown),
-    rect(cx - w + 1 * scale, y - 3 * scale, 2 * scale, 2 * scale, REWARD_COLORS.crownLight),
-    rect(cx - 1 * scale, y - 6 * scale, 2 * scale, 2 * scale, REWARD_COLORS.crownLight),
-    rect(cx + w - 3 * scale, y - 3 * scale, 2 * scale, 2 * scale, REWARD_COLORS.crownLight),
-    rect(cx - 2 * scale, y + 2 * scale, 3 * scale, 3 * scale, '#E85D75')
-  ].join('')}</g>`;
+  const y = top - 2 * scale;
+  return `<g transform="translate(${cx} ${y}) scale(${scale})" class="crown">
+    <path d="M -11 2 L -13 -9 L -5 -3 L 0 -12 L 5 -3 L 13 -9 L 11 2 Z"
+      fill="url(#goldGrad)" stroke="#2A1504" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="0" cy="-3" r="2" fill="#E83E35" stroke="#2A1504" stroke-width="0.6"/>
+  </g>`;
 }
 
 function partyHat(cx, top, scale = 1) {
-  const y = top - 2 * scale;
-  return `<g class="party-hat">${[
-    rect(cx - 9 * scale, y, 18 * scale, 4 * scale, REWARD_COLORS.partyBlue),
-    rect(cx - 7 * scale, y - 4 * scale, 14 * scale, 4 * scale, REWARD_COLORS.partyPink),
-    rect(cx - 5 * scale, y - 8 * scale, 10 * scale, 4 * scale, REWARD_COLORS.partyBlue),
-    rect(cx - 3 * scale, y - 12 * scale, 6 * scale, 4 * scale, REWARD_COLORS.partyPink),
-    rect(cx - 1 * scale, y - 15 * scale, 3 * scale, 3 * scale, REWARD_COLORS.crown),
-    pixelCircle(cx, y - 17 * scale, 2.4 * scale, REWARD_COLORS.crownLight, 1)
-  ].join('')}</g>`;
+  return `<g transform="translate(${cx} ${top}) scale(${scale})" class="party-hat">
+    <path d="M -9 2 L 0 -17 L 9 2 Z" fill="${REWARD_COLORS.partyPink}" stroke="#1E0B14" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M -6 -4 L 6 -4 L 4 -9 L -4 -9 Z" fill="${REWARD_COLORS.partyBlue}"/>
+    <circle cx="0" cy="-18" r="2.6" fill="url(#goldGrad)"/>
+  </g>`;
 }
 
 function nightCap(cx, top, scale = 1) {
-  const y = top - 2 * scale;
-  return `<g class="night-cap">${[
-    rect(cx - 9 * scale, y, 18 * scale, 4 * scale, REWARD_COLORS.nightCapShade),
-    rect(cx - 7 * scale, y - 4 * scale, 16 * scale, 4 * scale, REWARD_COLORS.nightCap),
-    rect(cx - 2 * scale, y - 8 * scale, 13 * scale, 4 * scale, REWARD_COLORS.nightCap),
-    rect(cx + 5 * scale, y - 12 * scale, 9 * scale, 4 * scale, REWARD_COLORS.nightCap),
-    rect(cx + 11 * scale, y - 15 * scale, 5 * scale, 4 * scale, REWARD_COLORS.nightCapShade),
-    pixelCircle(cx + 16 * scale, y - 15 * scale, 2.4 * scale, '#FFF0B8', 1),
-    rect(cx - 1 * scale, y - 7 * scale, 2 * scale, 2 * scale, '#FFF3B0'),
-    rect(cx + 6 * scale, y - 11 * scale, 2 * scale, 2 * scale, '#FFF3B0'),
-    rect(cx - 9 * scale, y + 4 * scale, 18 * scale, 2 * scale, '#FFF0B8')
-  ].join('')}</g>`;
+  return `<g transform="translate(${cx} ${top}) scale(${scale})" class="night-cap">
+    <path d="M -10 2 C -8 -10, 6 -16, 16 -14 C 12 -8, 10 -2, 10 2 Z"
+      fill="${REWARD_COLORS.nightCap}" stroke="#191D3D" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M -11 2 Q 0 5 11 2" fill="none" stroke="#FFF0B8" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="16" cy="-14" r="2.6" fill="#FFF0B8"/>
+  </g>`;
 }
 
-function glasses(eye, snout, palette, egg = false) {
-  const x = eye.x - 2;
-  const y = eye.y - 1;
-  const w = eye.w + 6;
-  const h = eye.h + 4;
-  return `<g class="glasses">${[
-    pixelRoundRect(x, y, w, h, 2, REWARD_COLORS.glasses),
-    pixelRoundRect(x + 1.5, y + 1.5, w - 3, h - 3, 1, '#EAFBFF', 'opacity=".10"'),
-    rect(x + 2, y + 2, w - 4, 1.5, REWARD_COLORS.glassesGlow, 'opacity=".8"'),
-    rect(x + w, y + h * 0.35, egg ? 4 : 8, 1.5, REWARD_COLORS.glasses),
-    rect(snout.x - 1, y + h * 0.3, 4, 1.5, REWARD_COLORS.glasses)
-  ].join('')}</g>`;
+function glasses(eye) {
+  const cx = eye.x + eye.w * 0.4;
+  const cy = eye.y + eye.h * 0.4;
+  return `<g class="glasses">
+    <ellipse cx="${cx}" cy="${cy}" rx="7.5" ry="5" fill="#8DE8FF" fill-opacity="0.16" stroke="${REWARD_COLORS.glasses}" stroke-width="1.6"/>
+    <path d="M ${cx + 7.5} ${cy} Q ${cx + 12} ${cy - 1} ${cx + 16} ${cy + 1}" fill="none" stroke="${REWARD_COLORS.glasses}" stroke-width="1.4"/>
+  </g>`;
 }
 
-function sunglasses(eye, snout) {
+function sunglasses(eye) {
   const x = eye.x - 3;
-  const y = eye.y - 1;
-  const w = eye.w + 10;
-  return `<g class="sunglasses">${[
-    pixelRoundRect(x, y, w, 5.5, 1, '#111827'),
-    rect(x + 2, y + 1, 4, 1.2, '#7BE3FF', 'opacity=".7"'),
-    rect(x + w, y + 2, 7, 1.5, '#111827'),
-    rect(snout.x + 4, y + 1.5, 3, 1.2, '#7BE3FF', 'opacity=".35"')
-  ].join('')}</g>`;
+  const y = eye.y - 2;
+  return `<g class="sunglasses">
+    <path d="M ${x} ${y} C ${x + 5} ${y - 2}, ${x + 12} ${y - 1}, ${x + 15} ${y + 2} C ${x + 13} ${y + 6}, ${x + 3} ${y + 6}, ${x} ${y + 2} Z"
+      fill="#0D131F" stroke="#F5B841" stroke-width="0.9"/>
+    <path d="M ${x + 3} ${y + 1} L ${x + 8} ${y + 1}" stroke="#8DE8FF" stroke-width="1.1" opacity="0.7" stroke-linecap="round"/>
+  </g>`;
 }
 
-function scarf(neck, scale = 1) {
+function scarf(neck) {
   const x = neck.x - 1;
   const y = neck.y + 6;
   const w = neck.w + 2;
-  return `<g class="scarf">${[
-    rect(x, y, w, 4, REWARD_COLORS.scarfShade),
-    rect(x, y, w, 3, REWARD_COLORS.scarf),
-    rect(x, y + 3, w, 1, REWARD_COLORS.scarfLight),
-    rect(x - 4, y + 2, 7, 6, REWARD_COLORS.scarf),
-    rect(x - 7, y + 5, 6, 3, REWARD_COLORS.scarfShade),
-    rect(x - 8, y + 8, 3, 3, REWARD_COLORS.scarf),
-    rect(x - 4, y + 8, 3, 3, REWARD_COLORS.scarf),
-    rect(x + w + 2, y + 2, 3, 7, REWARD_COLORS.scarfShade)
-  ].join('')}</g>`;
+  return `<g class="scarf">
+    <path d="M ${x} ${y} Q ${x + w / 2} ${y + 4} ${x + w} ${y} L ${x + w} ${y + 4.5} Q ${x + w / 2} ${y + 8.5} ${x} ${y + 4.5} Z"
+      fill="${REWARD_COLORS.scarf}" stroke="#4A0E12" stroke-width="1"/>
+    <path d="M ${x + 1} ${y + 3} C ${x - 6} ${y + 7}, ${x - 9} ${y + 13}, ${x - 5} ${y + 16} C ${x - 1} ${y + 13}, ${x + 3} ${y + 8}, ${x + 5} ${y + 4} Z"
+      fill="${REWARD_COLORS.scarfShade}" stroke="#4A0E12" stroke-width="0.9"/>
+  </g>`;
 }
 
-function eggScarf(scale = 1) {
-  return `<g class="scarf egg-scarf">${[
-    rect(-14, -17, 28, 4 * scale, REWARD_COLORS.scarfShade),
-    rect(-14, -17, 28, 3 * scale, REWARD_COLORS.scarf),
-    rect(-18, -14, 7, 5, REWARD_COLORS.scarf),
-    rect(-21, -11, 6, 3, REWARD_COLORS.scarfShade),
-    rect(-22, -8, 3, 3, REWARD_COLORS.scarf),
-    rect(-18, -8, 3, 3, REWARD_COLORS.scarf),
-    rect(13, -15, 3, 7, REWARD_COLORS.scarfShade)
-  ].join('')}</g>`;
+function eggScarf() {
+  return `<g class="scarf egg-scarf">
+    <path d="M -16 -17 Q 0 -13 16 -17 L 15 -13 Q 0 -9 -15 -13 Z" fill="${REWARD_COLORS.scarf}" stroke="#4A0E12" stroke-width="1"/>
+    <path d="M -14 -14 C -20 -10, -22 -4, -18 -1 C -14 -3, -12 -8, -11 -13 Z" fill="${REWARD_COLORS.scarfShade}" stroke="#4A0E12" stroke-width="0.9"/>
+  </g>`;
 }
 
 function rustArmor(geo) {
-  const x = geo.belly.x + 1;
-  const y = geo.belly.y + 5;
-  const w = geo.belly.w - 2;
-  return `<g class="rust-armor">${[
-    pixelRoundRect(x, y, w, 12, 2, '#7A3F1D'),
-    pixelRoundRect(x + 1, y + 1, w - 2, 10, 2, '#C96A2D'),
-    rect(x + 2, y + 3, w - 4, 1.5, '#F0A55E'),
-    rect(x + 2, y + 8, 2, 2, '#FFD27A'),
-    rect(x + w - 4, y + 8, 2, 2, '#FFD27A'),
-    rect(x + w - 6, y - 3, 5, 5, '#A95524'),
-    rect(x + w - 5, y - 2, 3, 3, '#E6914D')
-  ].join('')}</g>`;
+  const x = geo.belly.x;
+  const y = geo.belly.y + 4;
+  const w = geo.belly.w;
+  return `<g class="rust-armor">
+    <path d="M ${x} ${y} Q ${x + w / 2} ${y - 3} ${x + w} ${y} L ${x + w - 2} ${y + 12} Q ${x + w / 2} ${y + 15} ${x + 2} ${y + 12} Z"
+      fill="#C96A2D" stroke="#4D230B" stroke-width="1.2"/>
+    <path d="M ${x + 2} ${y + 3} Q ${x + w / 2} ${y + 1} ${x + w - 2} ${y + 3}" fill="none" stroke="#F0A55E" stroke-width="1.3"/>
+  </g>`;
 }
 
 function javascriptScales(geo) {
-  return `<g class="js-scales">${[
-    rect(-geo.rows[4], geo.bodyTop + 5, 3, 2, '#F7DF4F'),
-    rect(-geo.rows[6] + 2, geo.bodyTop + 12, 3, 2, '#F7DF4F'),
-    rect(-geo.rows[8] + 1, geo.bodyTop + 20, 3, 2, '#F7DF4F')
-  ].join('')}</g>`;
+  return `<g class="js-scales">
+    <path d="M -14 ${geo.bodyTop + 8} Q -10 ${geo.bodyTop + 5} -8 ${geo.bodyTop + 9} M -16 ${geo.bodyTop + 16} Q -12 ${geo.bodyTop + 13} -10 ${geo.bodyTop + 17}"
+      fill="none" stroke="#F7DF4F" stroke-width="1.8" stroke-linecap="round"/>
+  </g>`;
 }
 
-function flag(paw, scale = 1) {
-  const x = paw.x + 2;
-  const y = paw.y;
-  return `<g transform="translate(${x} ${y})">${[
-    rect(0, -28 * scale, 2 * scale, 28 * scale, '#D9E2EC'),
-    `<g class="flag-wave">${rect(2 * scale, -28 * scale, 18 * scale, 11 * scale, REWARD_COLORS.scarf)}${rect(2 * scale, -28 * scale, 18 * scale, 2 * scale, REWARD_COLORS.scarfLight)}<path d="M${20 * scale} ${-28 * scale} L${27 * scale} ${-22.5 * scale} L${20 * scale} ${-17 * scale} Z" fill="${REWARD_COLORS.scarf}"/></g>`,
-    rect(-1, -2, 4, 3, '#8A98A8')
-  ].join('')}</g>`;
+function flag(paw) {
+  return `<g transform="translate(${paw.x + 2} ${paw.y})">
+    <path d="M 0 0 L 0 -28" stroke="#D9E2EC" stroke-width="2" stroke-linecap="round"/>
+    <g class="flag-wave">
+      <path d="M 1 -28 C 8 -30, 14 -26, 22 -27 L 18 -22 L 22 -17 C 14 -18, 8 -15, 1 -17 Z" fill="${REWARD_COLORS.scarf}" stroke="#4A0E12" stroke-width="0.8"/>
+    </g>
+  </g>`;
 }
 
 function coin(paw) {
-  return `<g transform="translate(${paw.x + 5} ${paw.y + 2})"><g class="coin">${[
-    pixelCircle(0, 0, 6, REWARD_COLORS.coinShade, 1),
-    pixelCircle(0, 0, 5, REWARD_COLORS.coin, 1),
-    rect(-1, -3, 2, 6, '#FFF1A0'),
-    rect(-3, -1, 6, 2, '#FFF1A0'),
-    sparkle(0, -1, 1.6, '#FFFDF5')
-  ].join('')}</g></g>`;
+  return `<g transform="translate(${paw.x + 6} ${paw.y - 16})" class="coin">
+    <circle cx="0" cy="0" r="7" fill="url(#goldGrad)" stroke="#5E3A08" stroke-width="1.1"/>
+    <circle cx="0" cy="0" r="4.5" fill="none" stroke="#FFF2A8" stroke-width="0.9"/>
+  </g>`;
 }
 
 function coffee(paw) {
-  return `<g class="coffee" transform="translate(${paw.x + 4} ${paw.y - 2})">${[
-    pixelRoundRect(0, 0, 10, 8, 1, '#D8C6A8'),
-    pixelRoundRect(1, 1, 8, 6, 1, REWARD_COLORS.coffee),
-    rect(2, 2, 6, 2, '#6F4A34'),
-    rect(9, 2, 3, 4, '#D8C6A8'),
-    rect(10, 3, 2, 2, REWARD_COLORS.coffee),
-    `<g class="steam" style="animation-delay:-.3s">${rect(3, -4, 1.5, 3, '#D8E6EA', 'opacity=".55"')}${rect(5, -6, 1.5, 3, '#D8E6EA', 'opacity=".4"')}</g>`,
-    `<g class="steam" style="animation-delay:-1.1s">${rect(6, -3, 1.5, 3, '#D8E6EA', 'opacity=".35"')}</g>`
-  ].join('')}</g>`;
+  return `<g transform="translate(${paw.x + 4} ${paw.y - 10})" class="coffee">
+    <path d="M -5 -4 L 5 -4 L 4 5 Q 0 7 -4 5 Z" fill="${REWARD_COLORS.coffee}" stroke="#4A321F" stroke-width="1"/>
+    <path d="M 5 -2 C 9 -2, 9 3, 5 3" fill="none" stroke="#D7C3A4" stroke-width="1.4"/>
+    <path d="M -2 -7 Q 0 -11 -1 -14 M 2 -7 Q 4 -11 3 -14" fill="none" stroke="#DDEBFF" stroke-width="1.2" opacity="0.6" class="steam" stroke-linecap="round"/>
+  </g>`;
 }
 
-function sword(paw) {
-  return `<g class="sword" transform="translate(${paw.x + 9} ${paw.y})">${[
-    rect(0, -32, 3, 32, '#D6E4F2'),
-    rect(-2, -6, 7, 2, '#7DB7E8'),
-    rect(-1, -8, 5, 2, '#4D8BC4'),
-    rect(0, -34, 3, 3, '#FFFFFF'),
-    rect(-4, -1, 11, 3, '#5A7185')
-  ].join('')}</g>`;
-}
-
-function plantFlag() {
-  return `<g transform="translate(21 -6)">${[
-    rect(0, -30, 2, 30, '#D9E2EC'),
-    `<g class="flag-wave">${rect(2, -30, 16, 10, REWARD_COLORS.scarf)}${rect(2, -30, 16, 2, REWARD_COLORS.scarfLight)}<path d="M18 -30 L24 -25 L18 -20 Z" fill="${REWARD_COLORS.scarf}"/></g>`,
-    rect(-1, -2, 4, 3, '#8A98A8')
-  ].join('')}</g>`;
-}
-
-function plantCoin() {
-  return `<g transform="translate(-24 -2)"><g class="coin">${pixelCircle(0, 0, 6, REWARD_COLORS.coinShade, 1)}${pixelCircle(0, 0, 5, REWARD_COLORS.coin, 1)}${rect(-1, -3, 2, 6, '#FFF1A0')}${rect(-3, -1, 6, 2, '#FFF1A0')}</g></g>`;
-}
-
-function plantCoffee() {
-  return `<g class="coffee" transform="translate(-33 -6)">${pixelRoundRect(0, 0, 10, 8, 1, '#D8C6A8')}${pixelRoundRect(1, 1, 8, 6, 1, REWARD_COLORS.coffee)}${rect(2, 2, 6, 2, '#6F4A34')}${rect(9, 2, 3, 4, '#D8C6A8')}<g class="steam">${rect(3, -4, 1.5, 3, '#D8E6EA', 'opacity=".5"')}${rect(6, -5, 1.5, 3, '#D8E6EA', 'opacity=".35"')}</g></g>`;
+function vectorGem(cx, cy, r, color) {
+  return `<g class="gem-float" filter="url(#softGlow)">
+    <path d="M ${cx} ${cy - r} L ${cx + r * 0.75} ${cy} L ${cx} ${cy + r} L ${cx - r * 0.75} ${cy} Z"
+      fill="${color}" stroke="#140608" stroke-width="1"/>
+    <path d="M ${cx} ${cy - r} L ${cx + r * 0.35} ${cy} L ${cx} ${cy + r * 0.4} L ${cx - r * 0.35} ${cy} Z"
+      fill="#FFFFFF" opacity="0.35"/>
+  </g>`;
 }
 
 function headwear(ctx, egg = false) {
   const { geo, pet } = ctx;
   const cx = egg ? 0 : geo.headCenterX;
-  const top = egg ? -40 : geo.headTop;
+  const top = egg ? -42 : geo.headTop;
   const scale = egg ? 0.75 : pet.growth.id === 'hatchling' ? 0.75 : 1;
   let out = '';
   if (pet.accessories.crown) out += crown(cx, top, scale);
-  if (pet.accessories.partyHat) out += partyHat(cx - 2, top - (pet.accessories.crown ? 4 : 0), scale);
-  else if (pet.accessories.nightCap) out += nightCap(cx + 2, top - (pet.accessories.crown ? 2 : 0), scale);
+  if (pet.accessories.partyHat) out += partyHat(cx - 2, top - (pet.accessories.crown ? 5 : 0), scale);
+  else if (pet.accessories.nightCap) out += nightCap(cx + 2, top - (pet.accessories.crown ? 3 : 0), scale);
   return out;
 }
 
 function faceWear(ctx, egg = false) {
   const { geo, pet } = ctx;
-  let out = '';
   if (egg) {
-    if (pet.accessories.glasses) {
-      out += `<g transform="translate(-5 -29)">${pixelRoundRect(0, 0, 14, 8, 2, REWARD_COLORS.glasses)}${rect(2, 2, 10, 1.5, REWARD_COLORS.glassesGlow, 'opacity=".8"')}${rect(14, 3, 5, 1.5, REWARD_COLORS.glasses)}</g>`;
-    } else if (pet.accessories.sunglasses) {
-      out += `<g transform="translate(-7 -30)">${pixelRoundRect(0, 0, 18, 5, 1, '#111827')}${rect(2, 1, 4, 1, '#7BE3FF', 'opacity=".65"')}</g>`;
-    }
-    return out;
+    if (pet.accessories.glasses) return glasses({ x: -6, y: -28, w: 12, h: 8 });
+    if (pet.accessories.sunglasses) return sunglasses({ x: -6, y: -28, w: 12, h: 8 });
+    return '';
   }
-  if (pet.accessories.glasses) out += glasses(geo.eye, geo.snout, ctx.palette);
-  else if (pet.accessories.sunglasses) out += sunglasses(geo.eye, geo.snout);
-  return out;
+  if (pet.accessories.glasses) return glasses(geo.eye);
+  if (pet.accessories.sunglasses) return sunglasses(geo.eye);
+  return '';
 }
 
 function hearts(ctx, egg = false) {
-  if (!ctx.pet.accessories.heartEyes && !ctx.pet.accessories.confetti) return '';
+  if (!ctx.pet.accessories.heartEyes) return '';
   const cx = egg ? 0 : (ctx.geo.headCenterX || 0);
   const top = egg ? -48 : (ctx.geo.headTop || -70);
-  let out = '';
-  if (ctx.pet.accessories.heartEyes) {
-    out += `<g class="heart-float" style="animation-delay:-.3s">${pixelHeart(cx - 24, top - 8, 1.1, '#EF5D7A')}</g>`;
-    out += `<g class="heart-float" style="animation-delay:-1.1s">${pixelHeart(cx + 14, top - 15, 0.8, '#FF8FA3')}</g>`;
-  }
-  return out;
-}
-
-function eggOverlay(ctx) {
-  const { pet } = ctx;
-  let out = '';
-  out += headwear(ctx, true);
-  out += faceWear(ctx, true);
-  if (pet.accessories.flag) out += plantFlag();
-  if (pet.accessories.coin) out += plantCoin();
-  if (pet.accessories.coffee) out += plantCoffee();
-  if (pet.accessories.confetti) out += `<g class="sparkle">${sparkle(-27, -35, 2.5, '#FFD166')}${sparkle(18, -18, 2, '#8DE8FF')}</g>`;
-  return out;
+  return `<g class="heart-float" style="animation-delay:-.3s">
+    <path d="M ${cx - 22} ${top - 8} C ${cx - 26} ${top - 13}, ${cx - 32} ${top - 8}, ${cx - 22} ${top - 1} C ${cx - 12} ${top - 8}, ${cx - 18} ${top - 13}, ${cx - 22} ${top - 8} Z" fill="#EF5D7A"/>
+  </g>`;
 }
 
 export function drawAccessories(ctx, layer) {
@@ -252,145 +159,58 @@ export function drawAccessories(ctx, layer) {
     if (companion === 'javascript') out += javascriptScales(geo);
     return out;
   }
-
-  if (layer === 'neck') {
-    if (!pet.accessories.scarf) return '';
-    return scarf(geo.neck);
-  }
-
-  if (layer === 'head') {
-    return `${headwear(ctx)}${faceWear(ctx)}`;
-  }
-
+  if (layer === 'neck') return pet.accessories.scarf ? scarf(geo.neck) : '';
+  if (layer === 'head') return `${headwear(ctx)}${faceWear(ctx)}`;
   if (layer === 'held') {
     let out = '';
     if (pet.accessories.flag) out += flag(geo.paw);
     if (pet.accessories.coin) out += coin(geo.paw);
     if (pet.accessories.coffee) out += coffee(geo.paw);
-    if (companion === 'blade') out += sword(geo.paw);
     return out;
   }
-
-  if (layer === 'egg-body') {
-    if (pet.accessories.scarf) return eggScarf();
-    return '';
-  }
-
+  if (layer === 'egg-body') return pet.accessories.scarf ? eggScarf() : '';
   if (layer === 'egg-overlay') {
-    return eggOverlay(ctx);
+    let out = `${headwear(ctx, true)}${faceWear(ctx, true)}`;
+    if (pet.accessories.flag) out += flag({ x: 16, y: -4 });
+    if (pet.accessories.coin) out += coin({ x: 16, y: -4 });
+    if (pet.accessories.coffee) out += coffee({ x: 16, y: -4 });
+    return out;
   }
-
-  if (layer === 'floating') {
-    return hearts(ctx, stage === 'egg');
-  }
-
+  if (layer === 'floating') return hearts(ctx, stage === 'egg');
   return '';
 }
 
-function pythonCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion python-snake">${[
-    pixelRoundRect(-12, -4, 20, 6, 3, '#2E7D4F'),
-    pixelRoundRect(-6, -8, 14, 7, 3, '#3E9E63'),
-    pixelRoundRect(2, -14, 10, 9, 3, '#4DBB76'),
-    pixelRoundRect(2, -18, 9, 6, 3, '#5BD68A'),
-    rect(3, -16, 2, 2, '#12251B'),
-    rect(8, -16, 2, 2, '#12251B'),
-    rect(10, -9, 4, 1, '#FF6B6B'),
-    rect(14, -10, 3, 1, '#FF6B6B'),
-    rect(-10, -2, 3, 2, '#C8E66B'),
-    rect(-4, -9, 2, 2, '#C8E66B'),
-    rect(1, -13, 2, 2, '#C8E66B')
-  ].join('')}</g>`;
-}
-
-function gopherCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion go-gopher">${[
-    pixelRoundRect(-8, -20, 16, 20, 4, '#8C6138'),
-    pixelRoundRect(-6, -22, 12, 5, 3, '#A97745'),
-    rect(-8, -17, 4, 5, '#6F4A2C'),
-    rect(4, -17, 4, 5, '#6F4A2C'),
-    rect(-5, -13, 3, 3, '#F5E9D0'),
-    rect(2, -13, 3, 3, '#F5E9D0'),
-    rect(-4, -12, 2, 2, '#1B1712'),
-    rect(2, -12, 2, 2, '#1B1712'),
-    rect(-2, -8, 4, 3, '#F5E9D0'),
-    rect(-5, -6, 2, 3, '#FFF8E7'),
-    rect(3, -6, 2, 3, '#FFF8E7')
-  ].join('')}</g>`;
-}
-
-function mugCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion java-mug">${[
-    pixelRoundRect(0, -10, 10, 10, 2, '#005A8C'),
-    pixelRoundRect(1, -9, 8, 8, 1, '#F3EAD8'),
-    rect(2, -8, 6, 2, '#583F2B'),
-    rect(9, -8, 3, 5, '#005A8C'),
-    `<g class="steam" style="animation-delay:-.4s">${rect(3, -15, 1.5, 4, '#D8E6EA', 'opacity=".45"')}${rect(6, -17, 1.5, 4, '#D8E6EA', 'opacity=".3"')}</g>`
-  ].join('')}</g>`;
-}
-
-function rubyGem(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion ruby-gem">${pixelDiamond(0, -10, 6, '#B3324D')}${pixelDiamond(0, -11, 4, '#E85D75')}${rect(-1, -16, 2, 2, '#FFF0F4', 'opacity=".8"')}</g>`;
-}
-
-function terminalCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion shell-terminal">${[
-    pixelRoundRect(0, -18, 18, 14, 2, '#0B1118'),
-    pixelRoundRect(1, -17, 16, 12, 1, '#13202B'),
-    rect(3, -14, 2, 2, '#63D39A'),
-    rect(6, -14, 5, 1, '#63D39A'),
-    rect(3, -11, 8, 1, '#8FA5C5'),
-    rect(12, -14, 2, 4, '#63D39A')
-  ].join('')}</g>`;
-}
-
-function brushCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion html-brush">${[
-    pixelLine(0, 0, 10, -22, 2, '#B77B48'),
-    rect(8, -27, 6, 8, '#D9DEE7'),
-    rect(9, -29, 4, 3, '#E85D75'),
-    rect(9, -26, 4, 3, '#F2C14E'),
-    rect(9, -23, 4, 2, '#63B6E8')
-  ].join('')}</g>`;
-}
-
-function gearCompanion(x, y) {
-  return `<g transform="translate(${x} ${y})" class="companion rust-gear">${[
-    pixelCircle(0, -12, 7, '#A95524', 1),
-    pixelCircle(0, -12, 4, '#F0A55E', 1),
-    rect(-2, -22, 4, 5, '#C96A2D'),
-    rect(-2, -7, 4, 5, '#C96A2D'),
-    rect(-11, -14, 5, 4, '#C96A2D'),
-    rect(6, -14, 5, 4, '#C96A2D'),
-    pixelCircle(0, -12, 2, '#4A2A18', 1)
-  ].join('')}</g>`;
-}
-
 export function drawCompanion(ctx) {
-  const { pet, geo } = ctx;
-  const companion = pet.accessories.companion;
-  if (!companion) return '';
-  const egg = pet.growth.id === 'egg';
-  const x = egg ? 35 : geo.paw.x + 14;
-  const y = egg ? 2 : 0;
-  let out = '';
+  const companion = ctx.pet.accessories.companion;
+  const color = ctx.languageColor || '#F5B841';
+  const x = -46;
+  const y = -2;
 
-  if (companion === 'python') out = pythonCompanion(x, y);
-  else if (companion === 'go') out = gopherCompanion(x, y);
-  else if (companion === 'java') out = mugCompanion(x, y);
-  else if (companion === 'ruby') out = rubyGem(x, y);
-  else if (companion === 'terminal') out = terminalCompanion(x, y);
-  else if (companion === 'brush') out = brushCompanion(x, y);
-  else if (companion === 'rust') out = gearCompanion(x, y);
-  else {
-    const color = ctx.languageColor || '#F2C14E';
-    const light = companion === 'javascript'
-      ? '#FFF09A'
-      : companion === 'typescript'
-        ? '#9DD9FF'
-        : '#FFF5D6';
-    out = `<g transform="translate(${x} ${y})" class="companion language-gem">${gem(0, -16, 6, color, light)}${sparkle(9, -24, 2, '#FFF3B0')}</g>`;
+  if (companion === 'python') {
+    return `<g transform="translate(${x} ${y})" class="companion companion-python">
+      <path d="M -8 2 C -12 -6, -4 -12, 2 -8 C 8 -4, 12 2, 18 -2" fill="none" stroke="#3572A5" stroke-width="5" stroke-linecap="round"/>
+      <path d="M -6 -2 C -2 -6, 4 -4, 10 -1" fill="none" stroke="#FFD343" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="18" cy="-2" r="2.6" fill="#3572A5"/><circle cx="19" cy="-3" r="0.8" fill="#FFF"/>
+    </g>`;
   }
-
-  return `<g class="companion-wrap">${out}</g>`;
+  if (companion === 'rust') {
+    return `<g transform="translate(${x} ${y - 8})" class="companion companion-rust">
+      <circle cx="0" cy="0" r="8" fill="#DEA584" stroke="#4D230B" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="3" fill="#2A1008"/>
+    </g>`;
+  }
+  if (companion === 'blade') {
+    return `<g transform="translate(${x} ${y})" class="companion companion-blade">
+      <path d="M 0 -20 L 3 -4 L -3 -4 Z" fill="#D9E2EC" stroke="#140608" stroke-width="1"/>
+      <path d="M -6 -4 L 6 -4" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 0 -4 L 0 2" stroke="#5A3722" stroke-width="2.5"/>
+    </g>`;
+  }
+  if (companion === 'terminal') {
+    return `<g transform="translate(${x - 8} ${y - 12})" class="companion companion-terminal">
+      <path d="M 0 0 L 18 0 L 18 12 L 0 12 Z" fill="#101D2E" stroke="#3B5373" stroke-width="1.2"/>
+      <path d="M 3 4 L 6 6 L 3 8 M 8 8 L 13 8" fill="none" stroke="#79E0C0" stroke-width="1.3" stroke-linecap="round"/>
+    </g>`;
+  }
+  return `<g transform="translate(${x} ${y - 6})" class="companion language-gem">${vectorGem(0, -10, 7, color)}</g>`;
 }
