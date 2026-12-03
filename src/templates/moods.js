@@ -88,46 +88,12 @@ function browMarkup(geo, palette, mood) {
 }
 
 export function drawFace(ctx) {
-  const { geo, palette, pet } = ctx;
-  const mood = pet.mood.id;
-  const accessories = pet.accessories;
+  const { geo, pet } = ctx;
+  if (!pet.accessories.heartEyes) return '';
   const eye = geo.eye;
   const cx = eye.x + eye.w / 2;
   const cy = eye.y + eye.h / 2;
-
-  let eyes;
-  if (accessories.heartEyes) {
-    eyes = `<g class="heart-eyes">${pixelHeart(cx - 4, cy - 4, 1.15, '#EF5D7A')}${sparkle(cx + eye.w + 4, cy - 4, 2, '#FFB3C7')}</g>`;
-  } else if (mood === 'sleepy' || mood === 'asleep') {
-    eyes = eyeGroup(sleepyEye(eye, palette));
-  } else if (accessories.proud) {
-    eyes = eyeGroup(proudEye(eye, palette));
-  } else if (mood === 'peckish') {
-    eyes = eyeGroup([
-      pixelRoundRect(eye.x, eye.y + 2, eye.w, eye.h - 2, 2, '#FFF9E8'),
-      rect(cx - 1.5, eye.y + eye.h * 0.45, 3, eye.h * 0.35, '#16242B'),
-      rect(eye.x, eye.y + 1, eye.w, 2, palette.outline)
-    ].join(''));
-  } else if (mood === 'onFire') {
-    eyes = eyeGroup(openEye(eye, '#2C1C18', '#FF9B2F'), { className: 'eye-glow' });
-  } else if (mood === 'hungry') {
-    eyes = eyeGroup(openEye(eye, '#16242B', '#F2C14E'));
-  } else if (mood === 'hyper') {
-    eyes = eyeGroup(openEye(eye, '#16242B', '#47D7B2'));
-  } else {
-    eyes = eyeGroup(openEye(eye), { blink: true });
-  }
-
-  const cheeks =
-    ['happy', 'hyper', 'onFire'].includes(mood) || accessories.heartEyes
-      ? rect(geo.snout.x - 8, geo.snout.y + 5, 5, 2, palette.cheek, 'opacity=".7"')
-      : '';
-
-  const eyebrows = browMarkup(geo, palette, mood);
-  const mouth = mouthMarkup(geo, palette, mood, accessories);
-  const nostril = rect(geo.nostril.x, geo.nostril.y, 2, 2, palette.outline);
-
-  return `<g class="face">${eyes}${eyebrows}${cheeks}${nostril}${mouth}</g>`;
+  return `<g class="face"><g class="heart-eyes">${pixelHeart(cx - 4, cy - 4, 1.15, '#EF5D7A')}${sparkle(cx + eye.w + 4, cy - 4, 2, '#FFB3C7')}</g></g>`;
 }
 
 function pixelZ(x, y, scale, fill, extra = '') {

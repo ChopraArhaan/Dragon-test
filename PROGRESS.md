@@ -5,3 +5,9 @@
 - [x] Phase 3: Workflow hardening (`.github/workflows/dragon.yml` concurrency, conditional commit, keep-alive, token/timezone)
 - [x] Phase 4: Visual quality (preview inspection, fix visual issues, light/dark `<img>` verification)
 - [x] Phase 5: Real interactivity (issue templates, README links, `.github/workflows/interact.yml`, sanitization & rate limits, final README sync)
+
+## Smooth Dragon Vector Redesign (`smooth-dragon`)
+- [x] Step 1: Build furious smooth-vector head & eyes (`previews/head-test.svg`), then adult body & wings
+- [x] Step 2: Scale dragon across all 5 growth stages (egg, hatchling, young, adult, elder) with horns, glow, and scars
+- [x] Step 3: Redraw all accessories and companions in smooth vector style
+- [x] Step 4: Update `svg-check` (200 KB limit) and tests, run `npm test` and `npm run preview`, generate `previews/index.html`
