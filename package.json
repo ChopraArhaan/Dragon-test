@@ -10,10 +10,15 @@
   "scripts": {
     "start": "node src/index.js",
     "preview": "node scripts/preview.js",
+    "prepare:art": "node scripts/prepare-art.js",
     "check:svg": "node scripts/check-svg.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "sharp": "^0.35.6"
   }
 }

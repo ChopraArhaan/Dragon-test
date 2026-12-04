@@ -8,9 +8,11 @@ import { hungerBar, confetti } from './effects.js';
 
 const WIDTH = 960;
 const HEIGHT = 480;
-const SCENE_WIDTH = 640;
-const SIDEBAR_X = 640;
-const GROUND_Y = 376;
+const SCENE_WIDTH = 600;
+const SIDEBAR_X = 600;
+const GROUND_Y = 398;
+const DEFAULT_PET_NAME = 'VYRAK';
+const DEFAULT_PET_TITLE = 'The Crimson Sovereign';
 
 function compact(value) {
   const n = Number(value) || 0;
@@ -55,7 +57,7 @@ function bubbleCta(pet) {
 
 function statRow(x, y, label, value, options = {}) {
   const { valueSize = 16, valueColor = UI.cream, valueWeight = 700, labelColor = UI.faint } = options;
-  return `${pixelRoundRect(x, y, 288, 34, 2, UI.panelAlt, 'opacity=".55"')}${text(
+  return `${pixelRoundRect(x, y, 316, 34, 2, UI.panelAlt, 'opacity=".55"')}${text(
     x + 12,
     y + 11,
     label,
@@ -73,19 +75,19 @@ function stageMoodBar(growth, mood) {
     const active = index < growth.ordinal;
     const current = index === growth.ordinal - 1;
     const fill = current ? UI.gold : active ? '#4E9C7C' : '#22344E';
-    return rect(664 + index * 56, 91, 48, 7, fill, current ? 'opacity="1"' : 'opacity=".9"');
+    return rect(634 + index * 62, 91, 54, 7, fill, current ? 'opacity="1"' : 'opacity=".9"');
   }).join('');
-  return `<g>${cells}${text(664, 114, `STAGE ${String(growth.ordinal).padStart(2, '0')} / 0${growth.of} · ${growth.title.toUpperCase()}`, {
+  return `<g>${cells}${text(634, 114, `STAGE ${String(growth.ordinal).padStart(2, '0')} / 0${growth.of} · ${growth.title.toUpperCase()}`, {
     size: 9,
     fill: UI.gold,
     weight: 700,
     letter: 1.1
-  })}${text(664, 132, growth.nextAt ? `${compact(growth.remaining)} COMMITS TO ${nextStageName(growth)}` : 'MAX LEVEL · LEGENDARY', {
+  })}${text(634, 132, growth.nextAt ? `${compact(growth.remaining)} COMMITS TO ${nextStageName(growth)}` : 'MAX LEVEL · LEGENDARY', {
     size: 8.5,
     fill: UI.faint,
     weight: 600,
     letter: 0.7
-  })}${text(936, 114, `MOOD ${mood.short.toUpperCase()}`, {
+  })}${text(938, 114, `MOOD ${mood.short.toUpperCase()}`, {
     size: 8.5,
     fill: moodColor(mood.id),
     weight: 700,
@@ -115,15 +117,14 @@ function sceneBadges(scene, pet, p, now, timeZone) {
     year: 'numeric',
     timeZone
   }).format(now).toUpperCase();
-  const badgeText = pet.name
-    ? clampText(`${pet.name.toUpperCase()} · ${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`, 34)
-    : `${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`;
+  const petName = (pet.name || DEFAULT_PET_NAME).toUpperCase();
+  const badgeText = clampText(`${petName} · ${pet.growth.title.toUpperCase()} · ${pet.growth.ordinal}/5`, 34);
   return `<g>${pixelRoundRect(18, 18, 252, 24, 3, '#0B1523', 'opacity=".82"')}${text(30, 34, badgeText, {
     size: 9,
     fill: UI.gold,
     weight: 700,
     letter: 1.3
-  })}${text(SCENE_WIDTH - 20, 30, scene.label, {
+  })}${text(SCENE_WIDTH - 20, 30, DEFAULT_PET_TITLE.toUpperCase(), {
     size: 8.5,
     fill: p.text,
     weight: 700,
@@ -192,15 +193,15 @@ function sidebar(data, pet, scene, now, timeZone) {
     .map((row, index) => {
       const y = 160 + index * 38;
       const wide = index === 6;
-      return `${statRow(652, y, row[0], row[1], {
+      return `${statRow(622, y, row[0], row[1], {
         valueSize: wide ? 12 : 16,
         valueColor: index === 1 ? UI.gold : UI.cream
-      })}${text(798, y + 11, row[2], {
+      })}${text(786, y + 11, row[2], {
         size: 8.5,
         fill: UI.faint,
         weight: 700,
         letter: 1.1
-      })}${text(798, y + 27, row[3], {
+      })}${text(786, y + 27, row[3], {
         size: wide ? 11 : 16,
         fill: index === 5 ? '#8FD7E8' : UI.cream,
         weight: 700,
@@ -210,9 +211,9 @@ function sidebar(data, pet, scene, now, timeZone) {
     .join('');
 
   return `<g>${rect(SIDEBAR_X, 0, WIDTH - SIDEBAR_X, HEIGHT, UI.panel)}${rect(SIDEBAR_X, 0, 1, HEIGHT, '#314868')}${rect(SIDEBAR_X + 1, 0, WIDTH - SIDEBAR_X - 1, HEIGHT, '#0C1626', 'opacity=".5"')}
-    ${text(664, 31, 'PROFILE FAMILIAR', { size: 8.5, fill: UI.gold, weight: 700, letter: 2.2 })}
-    ${text(664, 58, clampText(data.name, 20), { size: 21, fill: UI.cream, weight: 700, letter: 0.1 })}
-    ${text(664, 76, clampText(`@${data.login} · joined ${formatShortDate(String(data.createdAt).slice(0, 10))}`, 46), {
+    ${text(634, 31, `${pet.name || DEFAULT_PET_NAME} · ${DEFAULT_PET_TITLE.toUpperCase()}`, { size: 8.5, fill: UI.gold, weight: 700, letter: 1.8 })}
+    ${text(634, 58, clampText(data.name, 22), { size: 21, fill: UI.cream, weight: 700, letter: 0.1 })}
+    ${text(634, 76, clampText(`@${data.login} · joined ${formatShortDate(String(data.createdAt).slice(0, 10))}`, 46), {
       size: 9,
       fill: UI.muted,
       weight: 500,
@@ -220,14 +221,14 @@ function sidebar(data, pet, scene, now, timeZone) {
     })}
     ${stageMoodBar(pet.growth, pet.mood)}
     ${grid}
-    ${rect(652, 440, 288, 1, UI.panelLine, 'opacity=".8"')}
-    ${text(664, 453, clampText(rewardLine, 48), {
+    ${rect(622, 440, 316, 1, UI.panelLine, 'opacity=".8"')}
+    ${text(634, 453, clampText(rewardLine, 48), {
       size: 7.6,
       fill: pet.activeRewards.length ? UI.gold : UI.faint,
       weight: 700,
       letter: 0.5
     })}
-    ${text(664, 467, `UPDATED ${regenerated} · PUBLIC ACTIVITY`, {
+    ${text(634, 467, `UPDATED ${regenerated} · PUBLIC ACTIVITY`, {
       size: 7.3,
       fill: UI.faint,
       weight: 500,
@@ -238,7 +239,7 @@ function sidebar(data, pet, scene, now, timeZone) {
 
 function description(data, pet, scene) {
   return [
-    `${data.name} (@${data.login}) has a ${pet.growth.title} named ${pet.name || 'GitHub dragon'}.`,
+    `${data.name} (@${data.login}) has a ${pet.growth.title} named ${pet.name || `${DEFAULT_PET_NAME}, ${DEFAULT_PET_TITLE}`}.`,
     `Mood: ${pet.mood.label}.`,
     `${data.commitsToday} commits today, ${data.commits7d} in the last 7 days, ${data.totalCommits} lifetime commits.`,
     `${data.currentStreak}-day current contribution streak, ${data.longestStreak}-day best contribution streak.`,
@@ -421,11 +422,9 @@ export function renderCard({ data, pet, now, timeZone }) {
     })}
     ${sceneBadges(scene, pet, p, now, timeZone)}
     ${dragon.markup}
-    ${pet.accessories.confetti ? confetti() : ''}
-    ${bubble}
     ${hungerBar({
-      x: 222,
-      y: 424,
+      x: 191,
+      y: 432,
       width: 218,
       value: pet.hunger,
       label: pet.hungerLabel

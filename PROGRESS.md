@@ -11,3 +11,6 @@
 - [x] Step 2: Scale dragon across all 5 growth stages (egg, hatchling, young, adult, elder) with horns, glow, and scars
 - [x] Step 3: Redraw all accessories and companions in smooth vector style
 - [x] Step 4: Update `svg-check` (200 KB limit) and tests, run `npm test` and `npm run preview`, generate `previews/index.html`
+
+## Artwork Dragon Redesign (`artwork-dragon`)
+- [x] Step 1: `scripts/prepare-art.js` + WebP assets (`assets/dragon/*.webp`), 600px volcanic dragon panel + stats sidebar, `VYRAK` ("The Crimson Sovereign") default name, 5-stage SVG + PNG renders inspected

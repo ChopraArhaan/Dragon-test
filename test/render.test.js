@@ -57,8 +57,9 @@ test('every stage x mood combination renders valid XML without undefined', () =>
       const svg = renderCard({ data, pet, now, timeZone });
       const check = validateSvg(svg);
       assert.ok(check.ok, `${stage.id} x ${moodId} failed: ${check.errors.join('; ')}`);
-      assert.ok(!svg.includes('undefined'), `${stage.id} x ${moodId} contains "undefined"`);
-      assert.ok(!svg.includes('NaN'), `${stage.id} x ${moodId} contains "NaN"`);
+      const svgNoData = svg.replace(/data:image\/[^"']+/g, 'data:image/stripped');
+      assert.ok(!svgNoData.includes('undefined'), `${stage.id} x ${moodId} contains "undefined"`);
+      assert.ok(!svgNoData.includes('NaN'), `${stage.id} x ${moodId} contains "NaN"`);
     }
   }
 });

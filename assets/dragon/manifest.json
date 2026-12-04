@@ -1,0 +1,32 @@
+{
+  "egg": {
+    "file": "egg.webp",
+    "width": 238,
+    "height": 244,
+    "bytes": 11314
+  },
+  "hatchling": {
+    "file": "hatchling.webp",
+    "width": 243,
+    "height": 245,
+    "bytes": 14396
+  },
+  "young": {
+    "file": "young.webp",
+    "width": 365,
+    "height": 371,
+    "bytes": 31082
+  },
+  "adult": {
+    "file": "adult.webp",
+    "width": 700,
+    "height": 489,
+    "bytes": 89434
+  },
+  "elder": {
+    "file": "elder.webp",
+    "width": 609,
+    "height": 626,
+    "bytes": 70860
+  }
+}
