@@ -12,8 +12,12 @@ const useMock = process.argv.includes('--mock');
 const token = process.env.PET_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const login = process.env.PET_USERNAME || process.env.GITHUB_REPOSITORY_OWNER || process.env.GITHUB_ACTOR;
 const timeZone = resolveTimeZone(process.env.PET_TIMEZONE);
-const outputPath = path.resolve(process.env.PET_OUTPUT || 'assets/pet.svg');
-const statePath = path.resolve(process.env.PET_STATE || 'assets/pet-state.json');
+const outputPath = path.resolve(
+  process.env.PET_OUTPUT || (useMock ? 'previews/mock/pet.svg' : 'assets/pet.svg')
+);
+const statePath = path.resolve(
+  process.env.PET_STATE || (useMock ? 'previews/mock/pet-state.json' : 'assets/pet-state.json')
+);
 
 if (!useMock && !token) {
   console.error('Missing GitHub token. Set GITHUB_TOKEN (the workflow provides it) or PET_TOKEN.');
