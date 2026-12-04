@@ -3,8 +3,7 @@ import { esc, rect, pixelRoundRect, text } from './primitives.js';
 import { sceneForNow, formatShortDate } from '../time.js';
 import { renderBackdrop, scenePalette } from './scenes.js';
 import { renderDragon, dragonAnchors } from './stages.js';
-import { vectorDefs } from './dragon-head.js';
-import { hungerBar, confetti } from './effects.js';
+import { hungerBar } from './effects.js';
 
 const WIDTH = 960;
 const HEIGHT = 480;
@@ -124,7 +123,7 @@ function sceneBadges(scene, pet, p, now, timeZone) {
     fill: UI.gold,
     weight: 700,
     letter: 1.3
-  })}${text(SCENE_WIDTH - 20, 30, DEFAULT_PET_TITLE.toUpperCase(), {
+  })}${text(SCENE_WIDTH - 20, 30, 'VOLCANIC ROOST', {
     size: 8.5,
     fill: p.text,
     weight: 700,
@@ -280,7 +279,11 @@ export function renderCard({ data, pet, now, timeZone }) {
   const bubble = speech(pet);
 
   const defs = `<defs>
-    ${vectorDefs(ctxPalette(pet))}
+    <radialGradient id="eyePulseGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBE0" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FF9E00" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FF3B00" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${p.skyTop}"/>
       <stop offset="1" stop-color="${p.skyBottom}"/>
@@ -395,8 +398,17 @@ export function renderCard({ data, pet, now, timeZone }) {
     @keyframes egg-wobble-hard { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
     @keyframes hunger-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .dragon-breath { animation: dragon-breathe 4.6s ease-in-out infinite; }
+    .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
+    .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
+    .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
+    @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+    @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
+    @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
+    @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
+      .dragon-breath, .eye-glow, .ember, .snout-smoke,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
       .flame, .steam, .zzz, .smoke, .sparkle, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .dust, .confetti, .eye-blink, .heart-eyes,
@@ -412,7 +424,6 @@ export function renderCard({ data, pet, now, timeZone }) {
   ${defs}
   ${styles}
   <g clip-path="url(#cardClip)">
-    <rect width="${WIDTH}" height="${HEIGHT}" fill="#0A1320"/>
     ${renderBackdrop({
       scene: { ...scene, dragonX: SCENE_WIDTH * 0.5 },
       pet,

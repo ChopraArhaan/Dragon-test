@@ -14,3 +14,4 @@
 
 ## Artwork Dragon Redesign (`artwork-dragon`)
 - [x] Step 1: `scripts/prepare-art.js` + WebP assets (`assets/dragon/*.webp`), 600px volcanic dragon panel + stats sidebar, `VYRAK` ("The Crimson Sovereign") default name, 5-stage SVG + PNG renders inspected
+- [x] Step 2: Small fixes (single title, transparent corners, consistent fixture, font stack), calibrated `assets/dragon/stages.json` via `previews/calibration.png`, CSS breathing, eye glow, 8 ambient embers, snout smoke, and `prefers-reduced-motion`

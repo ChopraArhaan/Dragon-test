@@ -26,7 +26,7 @@ export function text(x, y, content, options = {}) {
     fill = '#FFF3D2',
     weight = 400,
     anchor = 'start',
-    family = "ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace",
+    family = 'ui-monospace, Menlo, Consolas, monospace',
     letter = 0,
     class: className,
     opacity
