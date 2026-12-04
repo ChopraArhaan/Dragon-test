@@ -8,7 +8,7 @@ const TAG_RE = /<(\/?)([A-Za-z_][\w:.-]*)([^>]*)>/g;
 const ATTR_URL_RE = /(?:href|xlink:href|src)\s*=\s*["']([^"']+)["']/gi;
 const CSS_URL_RE = /url\(\s*["']?([^)"']+)["']?\s*\)/gi;
 
-export function validateSvg(svg, { maxBytes = 200 * 1024 } = {}) {
+export function validateSvg(svg, { maxBytes = 500 * 1024 } = {}) {
   const errors = [];
   if (typeof svg !== 'string' || !svg.trim()) {
     return { ok: false, bytes: 0, errors: ['SVG is empty'] };

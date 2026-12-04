@@ -2,29 +2,28 @@
  smooth-dragon
   <title id="petTitle">The Octocat&apos;s GitHub dragon — Young Dragon, Happy</title>
   <desc id="petDesc">The Octocat (@octocat) has a Young Dragon named GitHub dragon. Mood: Happy. 3 commits today, 14 in the last 7 days, 320 lifetime commits. 7-day current contribution streak, 31-day best contribution streak. 2 pull requests opened, 1 merged, 1 issues closed, 3 reviews this week. 412 stars, 87 followers. Most used language: Python. Latest commit at 18:20 (evening). Hunger 100%. Scene: DAYLIGHT ROOST. Updated 3 Dec 2026.</desc>
-=======
   <title id="petTitle">ArhaanCore&apos;s GitHub dragon — Hatchling, Sleepy</title>
   <desc id="petDesc">ArhaanCore (@ChopraArhaan) has a Hatchling named GitHub dragon. Mood: Sleepy. 0 commits today, 47 in the last 7 days, 180 lifetime commits. 19-day current contribution streak, 19-day best contribution streak. 1 pull requests opened, 1 merged, 5 issues closed, 0 reviews this week. 8 stars, 5 followers. Most used language: Python. Latest commit at 17:20 (evening). Hunger 100%. Scene: DAYLIGHT ROOST. Updated 3 Dec 2026.</desc>
  main
   <defs>
     
-    <linearGradient id="scaleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="scaleGrad" x1="15%" y1="0%" x2="85%" y2="100%">
       <stop offset="0%" stop-color="#F44E42"/>
-      <stop offset="52%" stop-color="#C91E24"/>
+      <stop offset="48%" stop-color="#C91E24"/>
       <stop offset="100%" stop-color="#820F16"/>
+    </linearGradient>
+    <linearGradient id="neckDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C91E24"/>
+      <stop offset="100%" stop-color="#3B060B"/>
     </linearGradient>
     <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#461019"/>
       <stop offset="100%" stop-color="#2A080E"/>
     </linearGradient>
-    <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#820F16"/>
-      <stop offset="55%" stop-color="#630B13"/>
-      <stop offset="100%" stop-color="#140608"/>
-    </linearGradient>
-    <linearGradient id="hornGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#140608"/>
-      <stop offset="65%" stop-color="#1A0A0D"/>
+    <linearGradient id="hornGrad" x1="15%" y1="100%" x2="85%" y2="0%">
+      <stop offset="0%" stop-color="#140507"/>
+      <stop offset="52%" stop-color="#3B1016"/>
+      <stop offset="80%" stop-color="#8A3B1E"/>
       <stop offset="100%" stop-color="#F5B841"/>
     </linearGradient>
     <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -32,46 +31,46 @@
       <stop offset="50%" stop-color="#F5B841"/>
       <stop offset="100%" stop-color="#9E6214"/>
     </linearGradient>
-    <radialGradient id="eyeGlowGrad" cx="48%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#FFF7B2"/>
-      <stop offset="45%" stop-color="#FFB703"/>
-      <stop offset="85%" stop-color="#FF5400"/>
-      <stop offset="100%" stop-color="#7A0B00"/>
+    <radialGradient id="eyeGlowGrad" cx="48%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#FFFFEE"/>
+      <stop offset="32%" stop-color="#FFD447"/>
+      <stop offset="68%" stop-color="#FF6D00"/>
+      <stop offset="100%" stop-color="#9B0B00"/>
     </radialGradient>
-    <radialGradient id="fireGrad" cx="30%" cy="50%" r="70%">
+    <radialGradient id="fireGrad" cx="25%" cy="50%" r="75%">
       <stop offset="0%" stop-color="#FFF9CC"/>
-      <stop offset="35%" stop-color="#FFD166"/>
-      <stop offset="70%" stop-color="#FF6D00"/>
+      <stop offset="38%" stop-color="#FFD166"/>
+      <stop offset="72%" stop-color="#FF6D00"/>
       <stop offset="100%" stop-color="#B80C09" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF7B00" stop-opacity="0.45"/>
-      <stop offset="60%" stop-color="#D62828" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#D62828" stop-opacity="0"/>
+    <radialGradient id="volcanicGlow" cx="50%" cy="54%" r="55%">
+      <stop offset="0%" stop-color="#8F1D14" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#3D0B10" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0B0609" stop-opacity="0"/>
     </radialGradient>
-    <filter id="eyeGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+    <filter id="eyeGlow" x="-55%" y="-55%" width="210%" height="210%">
+      <feGaussianBlur stdDeviation="3.6" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="fireGlow" x="-35%" y="-35%" width="170%" height="170%">
-      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+    <filter id="fireGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#BFE8EC"/>
-      <stop offset="1" stop-color="#F9EFCF"/>
+      <stop offset="0" stop-color="#0D1930"/>
+      <stop offset="1" stop-color="#223555"/>
     </linearGradient>
     <linearGradient id="sidebarFade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#122036"/>
       <stop offset="1" stop-color="#0A1320"/>
     </linearGradient>
     <clipPath id="cardClip"><rect x="0" y="0" width="960" height="480" rx="24"/></clipPath>
-    <clipPath id="sceneClip"><path d="M24 0 H640 V480 H0 V24 A24 24 0 0 1 24 0 Z"/></clipPath>
+    <clipPath id="sceneClip"><path d="M24 0 H600 V480 H0 V24 A24 24 0 0 1 24 0 Z"/></clipPath>
   </defs>
   <style>
     .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
