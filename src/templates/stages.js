@@ -11,18 +11,20 @@ function stageScale(stageId) {
   return Math.min(1, Math.max(0.1, raw));
 }
 
-function loadStageArt(stageId) {
-  if (cache.has(stageId)) return cache.get(stageId);
+function loadStageArt(stageId, useClosed = false) {
   const meta = manifest[stageId] || manifest.adult;
+  const file = useClosed && meta.closedFile ? meta.closedFile : meta.file;
+  const key = `${stageId}:${file}`;
+  if (cache.has(key)) return cache.get(key);
   const scale = stageScale(stageId);
-  const buf = fs.readFileSync(path.join(ART_DIR, meta.file));
+  const buf = fs.readFileSync(path.join(ART_DIR, file));
   const entry = {
     href: `data:image/webp;base64,${buf.toString('base64')}`,
     width: Math.round(meta.width * scale),
     height: Math.round(meta.height * scale),
     scale
   };
-  cache.set(stageId, entry);
+  cache.set(key, entry);
   return entry;
 }
 
@@ -71,32 +73,6 @@ function zzzMarks(x, y, slow = false) {
   </g>`;
 }
 
-function eyelidOverlay(ex, ey, rx, ry, points, mode) {
-  const lidColor = points.lidColor || '#791b1f';
-  const lidShade = points.lidShade || '#4b1113';
-  const gradDef = `<defs><linearGradient id="lidGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${lidColor}"/><stop offset="100%" stop-color="${lidShade}"/></linearGradient></defs>`;
-
-  if (mode === 'half') {
-    const upperPath = `M ${ex - rx} ${ey} A ${rx} ${ry} 0 0 1 ${ex + rx} ${ey} Q ${ex} ${ey + 1.5} ${ex - rx} ${ey} Z`;
-    const outerPath = `M ${ex - rx - 1.2} ${ey} A ${rx + 1.2} ${ry + 1.2} 0 0 1 ${ex + rx + 1.2} ${ey} Q ${ex} ${ey + 2} ${ex - rx - 1.2} ${ey} Z`;
-    return `<g class="eyelid eyelid-half">
-      ${gradDef}
-      <path d="${outerPath}" fill="url(#lidGrad)" opacity="0.45"/>
-      <path d="${upperPath}" fill="url(#lidGrad)" opacity="0.96"/>
-      <path d="M ${ex - rx * 0.65} ${ey - ry * 0.55} Q ${ex} ${ey - ry * 0.9} ${ex + rx * 0.65} ${ey - ry * 0.55}" fill="none" stroke="#C94A4A" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
-      <path d="M ${ex - rx} ${ey} Q ${ex} ${ey + 1.5} ${ex + rx} ${ey}" fill="none" stroke="#360509" stroke-width="1.5" stroke-linecap="round"/>
-    </g>`;
-  }
-
-  return `<g class="eyelid eyelid-closed">
-    ${gradDef}
-    <ellipse cx="${ex}" cy="${ey}" rx="${rx + 1.8}" ry="${ry + 1.8}" fill="url(#lidGrad)" opacity="0.45"/>
-    <ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="url(#lidGrad)" opacity="0.97"/>
-    <path d="M ${ex - rx * 0.65} ${ey - ry * 0.45} Q ${ex} ${ey - ry * 0.85} ${ex + rx * 0.65} ${ey - ry * 0.45}" fill="none" stroke="#C94A4A" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
-    <path d="M ${ex - rx + 1} ${ey + Math.round(ry * 0.15)} Q ${ex} ${ey + Math.round(ry * 0.68)} ${ex + rx - 1} ${ey + Math.round(ry * 0.15)}" fill="none" stroke="#360509" stroke-width="1.6" stroke-linecap="round"/>
-  </g>`;
-}
-
 function mouthPuff(mx, my) {
   return `<g transform="translate(${mx} ${my})" class="mouth-puff">
     <path d="M 0 0 C 8 -6, 18 -6, 26 -1 C 18 4, 9 5, 0 2 Z" fill="url(#mouthPuffGrad)"/>
@@ -108,7 +84,8 @@ export function renderDragon(ctx) {
   const stage = ctx.pet.growth.id;
   const moodId = ctx.pet.mood.id;
   const isEgg = stage === 'egg';
-  const art = loadStageArt(stage);
+  const useClosed = !isEgg && (moodId === 'sleepy' || moodId === 'asleep');
+  const art = loadStageArt(stage, useClosed);
   const x = Math.round(ctx.scene.dragonX - art.width / 2);
   const y = Math.round(ctx.scene.groundY - art.height);
   const shadowRx = Math.max(48, Math.round(art.width * 0.34));
@@ -120,22 +97,12 @@ export function renderDragon(ctx) {
   else if (moodId === 'sulking') imageFilter = 'brightness(0.75) saturate(0.5)';
 
   let eyeOverlay = '';
-  if (!isEgg && points.eye) {
+  if (!isEgg && points.eye && moodId !== 'sleepy' && moodId !== 'asleep') {
     const ex = Math.round(x + points.eye.x * art.width);
     const ey = Math.round(y + points.eye.y * art.height);
-    const rx = Math.max(6, Math.round((points.eyeSize?.rx || 0.025) * art.width));
-    const ry = Math.max(4, Math.round((points.eyeSize?.ry || 0.02) * art.height));
     const r = Math.min(11, Math.max(6, Math.round(art.height * 0.032)));
-
-    if (moodId === 'sleepy' || moodId === 'asleep') {
-      eyeOverlay = eyelidOverlay(ex, ey, rx, ry, points, 'closed');
-    } else if (moodId === 'peckish') {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey + Math.round(ry * 0.35)}" r="${Math.max(5, Math.round(r * 0.75))}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>${eyelidOverlay(ex, ey, rx, ry, points, 'half')}`;
-    } else if (moodId === 'sulking') {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>`;
-    } else {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow"/>`;
-    }
+    const dim = moodId === 'peckish' || moodId === 'sulking';
+    eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="${dim ? 'eye-glow eye-glow-dim' : 'eye-glow'}"/>`;
   }
 
   let smoke = '';
@@ -163,7 +130,12 @@ export function renderDragon(ctx) {
 
   const dust = moodId === 'asleep' ? dustSpecks(ctx.scene.width, ctx.scene.groundY) : '';
   const breathClass = moodId === 'sleepy' || moodId === 'asleep' ? 'dragon-breath dragon-breath-slow' : 'dragon-breath';
-  const droopAttr = moodId === 'sulking' ? ' transform="translate(0 6)"' : '';
+  const offsetAttr =
+    moodId === 'sulking'
+      ? ' transform="translate(0 6)"'
+      : moodId === 'peckish'
+        ? ' transform="translate(0 3)"'
+        : '';
   const origin = `${ctx.scene.dragonX}px ${ctx.scene.groundY}px`;
   const imgStyle = imageFilter ? ` style="filter:${imageFilter}"` : '';
 
@@ -173,7 +145,7 @@ export function renderDragon(ctx) {
       ${ambientEmbers(ctx.scene.width, ctx.scene.groundY, moodId)}
       ${dust}
       <ellipse cx="${ctx.scene.dragonX}" cy="${ctx.scene.groundY + 4}" rx="${shadowRx}" ry="10" fill="#050203" opacity="0.55"/>
-      <g${droopAttr}>
+      <g${offsetAttr}>
         <g class="${breathClass}" style="transform-origin:${origin}">
           <image href="${art.href}" x="${x}" y="${y}" width="${art.width}" height="${art.height}" preserveAspectRatio="xMidYMax meet"${imgStyle}/>
           ${eyeOverlay}
