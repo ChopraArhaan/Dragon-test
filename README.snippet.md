@@ -1,7 +1,7 @@
 <p align="center">
   <img
     src="./assets/pet.svg"
-    alt="My pixel-art GitHub dragon"
+    alt="VYRAK, The Crimson Sovereign — red dragon GitHub profile card"
     width="960"
   />
 </p>
