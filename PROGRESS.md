@@ -16,3 +16,4 @@
 - [x] Step 1: `scripts/prepare-art.js` + WebP assets (`assets/dragon/*.webp`), 600px volcanic dragon panel + stats sidebar, `VYRAK` ("The Crimson Sovereign") default name, 5-stage SVG + PNG renders inspected
 - [x] Step 2: Small fixes (single title, transparent corners, consistent fixture, font stack), calibrated `assets/dragon/stages.json` via `previews/calibration.png`, CSS breathing, eye glow, 8 ambient embers, snout smoke, and `prefers-reduced-motion`
 - [x] Step 3A: Per-stage scale & mouth calibration in `assets/dragon/stages.json`, calm moods (`happy`, `sleepy`, `peckish`, `asleep`, `sulking`) via overlays/filters, single status word sync, 25-card `stage × calm mood` render tests & preview grid, PNG inspection, and README sync
+- [x] Bug fix: Confirmed shared `renderDragon` per-stage scale (`egg` 214px / 35.7%, `hatchling` 231px / 38.5%, `young` 292px / 48.7%, `adult` 392px / 65.3%, `elder` 365px / 60.8%) and fixed singular `1 COMMIT TO ...` grammar
