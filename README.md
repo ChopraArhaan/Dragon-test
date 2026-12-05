@@ -152,16 +152,18 @@ npm test
 
 ### Moods & hunger
 
-- **Moods** (`src/pet.js`): `asleep` (14+ rest days / no commits), `sulking` (7+
-  days), `hungry` (3+ days), `peckish` (1+ day), `on fire` (10+ commits today),
-  `hyper` (5+ commits today), `happy` (1–4 commits today), `sleepy` (0 commits
-  today, under 24h). Shown in the sidebar `MOOD` badge and `<desc>`.
+- **Moods** (`src/pet.js` & `src/templates/stages.js`):
+  - `happy`: normal eye glow and an occasional small flame puff from the mouth.
+  - `sleepy`: closed eyelid, dimmed image, slow breathing, nostril smoke, and `z` marks.
+  - `peckish`: half-closed eyelid and dimmed eye glow.
+  - `asleep`: closed eyelid, strongly dimmed and desaturated image, dust specks, and slow `z` marks.
+  - `sulking`: dimmed and desaturated image, drooped offset, and a single ember.
+  The egg stage uses only glow/dimming and ambient effects (no eyelid or mouth puff).
 - **Hunger** (`0–100%`): drains `9` points per rest day and refills up to `35`
   points from today's commits (plus `+25` for 24h after a **Feed** issue).
-  Displayed on the `HUNGER` bar (`FULL`, `CONTENT`, `PECKISH`, `HUNGRY`,
-  `STARVING`).
+  The hunger bar and sidebar `MOOD` readout display the same status word.
 - **Animations**: bottom-anchored breathing (`scaleY`), pulsing eye glow, rising
-  embers, and snout smoke (all disabled under `prefers-reduced-motion`).
+  embers, snout smoke, and mouth flame puffs (all disabled under `prefers-reduced-motion`).
 
 ## 6. Data sources & limitations
 

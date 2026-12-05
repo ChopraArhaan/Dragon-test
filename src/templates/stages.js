@@ -2,25 +2,35 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ART_DIR = path.resolve('assets/dragon');
-const ART_SCALE = 0.56;
 const manifest = JSON.parse(fs.readFileSync(path.join(ART_DIR, 'manifest.json'), 'utf8'));
 const stagePoints = JSON.parse(fs.readFileSync(path.join(ART_DIR, 'stages.json'), 'utf8'));
 const cache = new Map();
 
+function stageScale(stageId) {
+  const raw = Number(stagePoints[stageId]?.scale) || 0.56;
+  return Math.min(1, Math.max(0.1, raw));
+}
+
 function loadStageArt(stageId) {
   if (cache.has(stageId)) return cache.get(stageId);
   const meta = manifest[stageId] || manifest.adult;
+  const scale = stageScale(stageId);
   const buf = fs.readFileSync(path.join(ART_DIR, meta.file));
   const entry = {
     href: `data:image/webp;base64,${buf.toString('base64')}`,
-    width: Math.round(meta.width * ART_SCALE),
-    height: Math.round(meta.height * ART_SCALE)
+    width: Math.round(meta.width * scale),
+    height: Math.round(meta.height * scale),
+    scale
   };
   cache.set(stageId, entry);
   return entry;
 }
 
-function ambientEmbers(sceneWidth, groundY) {
+function ambientEmbers(sceneWidth, groundY, moodId) {
+  if (moodId === 'asleep') return '';
+  if (moodId === 'sulking') {
+    return `<circle cx="${Math.round(sceneWidth * 0.5 + 42)}" cy="${groundY - 18}" r="2.4" fill="#FF6D00" class="ember-single"/>`;
+  }
   const embers = [
     [95, groundY - 22, 1.8, '#FFB703', '5.2s', '-0.4s'],
     [155, groundY - 48, 1.5, '#FF6D00', '6.1s', '-2.1s'],
@@ -40,24 +50,83 @@ function ambientEmbers(sceneWidth, groundY) {
     .join('')}</g>`;
 }
 
+function dustSpecks(sceneWidth, groundY) {
+  const specks = [
+    [140, groundY - 90, 1.4, '-0.3s'],
+    [210, groundY - 140, 1.2, '-1.9s'],
+    [390, groundY - 110, 1.5, '-2.8s'],
+    [460, groundY - 70, 1.2, '-4.1s']
+  ].filter(([x]) => x < sceneWidth - 20);
+  return `<g class="dust-specks">${specks
+    .map(([x, y, r, delay]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#B8C4D8" class="dust" style="animation-delay:${delay}"/>`)
+    .join('')}</g>`;
+}
+
+function zzzMarks(x, y, slow = false) {
+  const dur = slow ? '4.6s' : '3.4s';
+  return `<g class="zzz-group">
+    <text x="${x}" y="${y}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#BFD2EF" class="zzz" style="animation-duration:${dur};animation-delay:0s">z</text>
+    <text x="${x + 12}" y="${y - 12}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#9DB4D6" class="zzz" style="animation-duration:${dur};animation-delay:-1.2s">z</text>
+    <text x="${x + 22}" y="${y - 22}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#7D96B8" class="zzz" style="animation-duration:${dur};animation-delay:-2.4s">z</text>
+  </g>`;
+}
+
+function eyelidOverlay(ex, ey, r, mode) {
+  const rx = Math.round(r * 1.15);
+  const ry = Math.round(r * 0.95);
+  if (mode === 'half') {
+    return `<g class="eyelid eyelid-half">
+      <path d="M ${ex - rx} ${ey} A ${rx} ${ry} 0 0 1 ${ex + rx} ${ey} Z" fill="#2A080C" stroke="#120406" stroke-width="1"/>
+      <line x1="${ex - rx}" y1="${ey}" x2="${ex + rx}" y2="${ey}" stroke="#120406" stroke-width="1.4" stroke-linecap="round"/>
+    </g>`;
+  }
+  return `<g class="eyelid eyelid-closed">
+    <ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#26070B" stroke="#120406" stroke-width="1"/>
+    <path d="M ${ex - rx + 1} ${ey} Q ${ex} ${ey + Math.round(ry * 0.55)} ${ex + rx - 1} ${ey}" fill="none" stroke="#0E0204" stroke-width="1.6" stroke-linecap="round"/>
+  </g>`;
+}
+
+function mouthPuff(mx, my) {
+  return `<g transform="translate(${mx} ${my})" class="mouth-puff">
+    <path d="M 0 0 C 8 -6, 18 -6, 26 -1 C 18 4, 9 5, 0 2 Z" fill="url(#mouthPuffGrad)"/>
+    <path d="M 2 0 C 7 -3, 13 -3, 17 0 C 13 2, 7 2, 2 1 Z" fill="#FFF7CC" opacity="0.85"/>
+  </g>`;
+}
+
 export function renderDragon(ctx) {
   const stage = ctx.pet.growth.id;
+  const moodId = ctx.pet.mood.id;
+  const isEgg = stage === 'egg';
   const art = loadStageArt(stage);
   const x = Math.round(ctx.scene.dragonX - art.width / 2);
   const y = Math.round(ctx.scene.groundY - art.height);
   const shadowRx = Math.max(48, Math.round(art.width * 0.34));
   const points = stagePoints[stage] || {};
 
-  let eyeGlow = '';
-  if (points.eye) {
+  let imageFilter = '';
+  if (moodId === 'sleepy') imageFilter = 'brightness(0.84)';
+  else if (moodId === 'asleep') imageFilter = 'brightness(0.62) saturate(0.45)';
+  else if (moodId === 'sulking') imageFilter = 'brightness(0.75) saturate(0.5)';
+
+  let eyeOverlay = '';
+  if (!isEgg && points.eye) {
     const ex = Math.round(x + points.eye.x * art.width);
     const ey = Math.round(y + points.eye.y * art.height);
     const r = Math.min(11, Math.max(6, Math.round(art.height * 0.032)));
-    eyeGlow = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow"/>`;
+
+    if (moodId === 'sleepy' || moodId === 'asleep') {
+      eyeOverlay = eyelidOverlay(ex, ey, r, 'closed');
+    } else if (moodId === 'peckish') {
+      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>${eyelidOverlay(ex, ey, r, 'half')}`;
+    } else if (moodId === 'sulking') {
+      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>`;
+    } else {
+      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow"/>`;
+    }
   }
 
   let smoke = '';
-  if (points.snout) {
+  if (!isEgg && points.snout && (moodId === 'happy' || moodId === 'sleepy')) {
     const sx = Math.round(x + points.snout.x * art.width);
     const sy = Math.round(y + points.snout.y * art.height);
     smoke = `<g transform="translate(${sx} ${sy})" class="snout-smoke">
@@ -65,25 +134,50 @@ export function renderDragon(ctx) {
     </g>`;
   }
 
+  let puff = '';
+  if (!isEgg && points.mouth && moodId === 'happy') {
+    const mx = Math.round(x + points.mouth.x * art.width);
+    const my = Math.round(y + points.mouth.y * art.height);
+    puff = mouthPuff(mx, my);
+  }
+
+  let zzz = '';
+  if (moodId === 'sleepy' || moodId === 'asleep') {
+    const zx = !isEgg && points.eye ? Math.round(x + points.eye.x * art.width + 10) : Math.round(x + art.width * 0.65);
+    const zy = !isEgg && points.eye ? Math.round(y + points.eye.y * art.height - 16) : Math.round(y + art.height * 0.25);
+    zzz = zzzMarks(zx, zy, moodId === 'asleep');
+  }
+
+  const dust = moodId === 'asleep' ? dustSpecks(ctx.scene.width, ctx.scene.groundY) : '';
+  const breathClass = moodId === 'sleepy' || moodId === 'asleep' ? 'dragon-breath dragon-breath-slow' : 'dragon-breath';
+  const droopAttr = moodId === 'sulking' ? ' transform="translate(0 6)"' : '';
   const origin = `${ctx.scene.dragonX}px ${ctx.scene.groundY}px`;
+  const imgStyle = imageFilter ? ` style="filter:${imageFilter}"` : '';
+
   return {
-    transform: { x: ctx.scene.dragonX, y: ctx.scene.groundY, scale: ART_SCALE },
-    markup: `<g class="dragon-stage dragon-${stage}">
-      ${ambientEmbers(ctx.scene.width, ctx.scene.groundY)}
+    transform: { x: ctx.scene.dragonX, y: ctx.scene.groundY, scale: art.scale },
+    markup: `<g class="dragon-stage dragon-${stage} mood-${moodId}">
+      ${ambientEmbers(ctx.scene.width, ctx.scene.groundY, moodId)}
+      ${dust}
       <ellipse cx="${ctx.scene.dragonX}" cy="${ctx.scene.groundY + 4}" rx="${shadowRx}" ry="10" fill="#050203" opacity="0.55"/>
-      <g class="dragon-breath" style="transform-origin:${origin}">
-        <image href="${art.href}" x="${x}" y="${y}" width="${art.width}" height="${art.height}" preserveAspectRatio="xMidYMax meet"/>
-        ${eyeGlow}
-        ${smoke}
+      <g${droopAttr}>
+        <g class="${breathClass}" style="transform-origin:${origin}">
+          <image href="${art.href}" x="${x}" y="${y}" width="${art.width}" height="${art.height}" preserveAspectRatio="xMidYMax meet"${imgStyle}/>
+          ${eyeOverlay}
+          ${puff}
+          ${smoke}
+        </g>
       </g>
+      ${zzz}
     </g>`
   };
 }
 
 export function dragonAnchors(pet) {
   const meta = manifest[pet.growth.id] || manifest.adult;
+  const scale = stageScale(pet.growth.id);
   return {
-    width: Math.round(meta.width * ART_SCALE),
-    height: Math.round(meta.height * ART_SCALE)
+    width: Math.round(meta.width * scale),
+    height: Math.round(meta.height * scale)
   };
 }

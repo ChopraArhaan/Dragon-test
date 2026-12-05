@@ -1,19 +1,27 @@
 {
-  "egg": { "eye": null, "snout": null },
+  "egg": { "scale": 0.9, "eye": null, "snout": null, "mouth": null },
   "hatchling": {
+    "scale": 0.95,
     "eye": { "x": 0.78, "y": 0.27 },
-    "snout": { "x": 0.90, "y": 0.31 }
+    "snout": { "x": 0.90, "y": 0.31 },
+    "mouth": { "x": 0.88, "y": 0.37 }
   },
   "young": {
+    "scale": 0.8,
     "eye": { "x": 0.845, "y": 0.20 },
-    "snout": { "x": 0.91, "y": 0.23 }
+    "snout": { "x": 0.91, "y": 0.23 },
+    "mouth": { "x": 0.88, "y": 0.265 }
   },
   "adult": {
+    "scale": 0.56,
     "eye": { "x": 0.825, "y": 0.215 },
-    "snout": { "x": 0.86, "y": 0.23 }
+    "snout": { "x": 0.86, "y": 0.23 },
+    "mouth": { "x": 0.845, "y": 0.275 }
   },
   "elder": {
+    "scale": 0.6,
     "eye": { "x": 0.815, "y": 0.27 },
-    "snout": { "x": 0.89, "y": 0.30 }
+    "snout": { "x": 0.89, "y": 0.30 },
+    "mouth": { "x": 0.865, "y": 0.345 }
   }
 }
