@@ -71,18 +71,29 @@ function zzzMarks(x, y, slow = false) {
   </g>`;
 }
 
-function eyelidOverlay(ex, ey, r, mode) {
-  const rx = Math.round(r * 1.15);
-  const ry = Math.round(r * 0.95);
+function eyelidOverlay(ex, ey, rx, ry, points, mode) {
+  const lidColor = points.lidColor || '#791b1f';
+  const lidShade = points.lidShade || '#4b1113';
+  const gradDef = `<defs><linearGradient id="lidGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${lidColor}"/><stop offset="100%" stop-color="${lidShade}"/></linearGradient></defs>`;
+
   if (mode === 'half') {
+    const upperPath = `M ${ex - rx} ${ey} A ${rx} ${ry} 0 0 1 ${ex + rx} ${ey} Q ${ex} ${ey + 1.5} ${ex - rx} ${ey} Z`;
+    const outerPath = `M ${ex - rx - 1.2} ${ey} A ${rx + 1.2} ${ry + 1.2} 0 0 1 ${ex + rx + 1.2} ${ey} Q ${ex} ${ey + 2} ${ex - rx - 1.2} ${ey} Z`;
     return `<g class="eyelid eyelid-half">
-      <path d="M ${ex - rx} ${ey} A ${rx} ${ry} 0 0 1 ${ex + rx} ${ey} Z" fill="#2A080C" stroke="#120406" stroke-width="1"/>
-      <line x1="${ex - rx}" y1="${ey}" x2="${ex + rx}" y2="${ey}" stroke="#120406" stroke-width="1.4" stroke-linecap="round"/>
+      ${gradDef}
+      <path d="${outerPath}" fill="url(#lidGrad)" opacity="0.45"/>
+      <path d="${upperPath}" fill="url(#lidGrad)" opacity="0.96"/>
+      <path d="M ${ex - rx * 0.65} ${ey - ry * 0.55} Q ${ex} ${ey - ry * 0.9} ${ex + rx * 0.65} ${ey - ry * 0.55}" fill="none" stroke="#C94A4A" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
+      <path d="M ${ex - rx} ${ey} Q ${ex} ${ey + 1.5} ${ex + rx} ${ey}" fill="none" stroke="#360509" stroke-width="1.5" stroke-linecap="round"/>
     </g>`;
   }
+
   return `<g class="eyelid eyelid-closed">
-    <ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#26070B" stroke="#120406" stroke-width="1"/>
-    <path d="M ${ex - rx + 1} ${ey} Q ${ex} ${ey + Math.round(ry * 0.55)} ${ex + rx - 1} ${ey}" fill="none" stroke="#0E0204" stroke-width="1.6" stroke-linecap="round"/>
+    ${gradDef}
+    <ellipse cx="${ex}" cy="${ey}" rx="${rx + 1.8}" ry="${ry + 1.8}" fill="url(#lidGrad)" opacity="0.45"/>
+    <ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="url(#lidGrad)" opacity="0.97"/>
+    <path d="M ${ex - rx * 0.65} ${ey - ry * 0.45} Q ${ex} ${ey - ry * 0.85} ${ex + rx * 0.65} ${ey - ry * 0.45}" fill="none" stroke="#C94A4A" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
+    <path d="M ${ex - rx + 1} ${ey + Math.round(ry * 0.15)} Q ${ex} ${ey + Math.round(ry * 0.68)} ${ex + rx - 1} ${ey + Math.round(ry * 0.15)}" fill="none" stroke="#360509" stroke-width="1.6" stroke-linecap="round"/>
   </g>`;
 }
 
@@ -105,19 +116,21 @@ export function renderDragon(ctx) {
 
   let imageFilter = '';
   if (moodId === 'sleepy') imageFilter = 'brightness(0.84)';
-  else if (moodId === 'asleep') imageFilter = 'brightness(0.62) saturate(0.45)';
+  else if (moodId === 'asleep') imageFilter = 'brightness(0.75) saturate(0.65)';
   else if (moodId === 'sulking') imageFilter = 'brightness(0.75) saturate(0.5)';
 
   let eyeOverlay = '';
   if (!isEgg && points.eye) {
     const ex = Math.round(x + points.eye.x * art.width);
     const ey = Math.round(y + points.eye.y * art.height);
+    const rx = Math.max(6, Math.round((points.eyeSize?.rx || 0.025) * art.width));
+    const ry = Math.max(4, Math.round((points.eyeSize?.ry || 0.02) * art.height));
     const r = Math.min(11, Math.max(6, Math.round(art.height * 0.032)));
 
     if (moodId === 'sleepy' || moodId === 'asleep') {
-      eyeOverlay = eyelidOverlay(ex, ey, r, 'closed');
+      eyeOverlay = eyelidOverlay(ex, ey, rx, ry, points, 'closed');
     } else if (moodId === 'peckish') {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>${eyelidOverlay(ex, ey, r, 'half')}`;
+      eyeOverlay = `<circle cx="${ex}" cy="${ey + Math.round(ry * 0.35)}" r="${Math.max(5, Math.round(r * 0.75))}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>${eyelidOverlay(ex, ey, rx, ry, points, 'half')}`;
     } else if (moodId === 'sulking') {
       eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>`;
     } else {
