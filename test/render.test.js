@@ -74,6 +74,14 @@ test('every stage x calm mood renders valid XML under 250 KB with clean CSS and 
   }
 });
 
+test('singular commit grammar when 1 commit away from next stage', () => {
+  const data = { ...baseFixture, totalCommits: 199, generatedAt: now.toISOString() };
+  const pet = derivePet(data, null, now);
+  const svg = renderCard({ data, pet, now, timeZone });
+  assert.ok(svg.includes('1 COMMIT TO YOUNG DRAGON'));
+  assert.ok(!svg.includes('1 COMMITS TO YOUNG DRAGON'));
+});
+
 test('every stage x mood combination renders valid XML without undefined', () => {
   for (const stage of STAGES) {
     for (const moodId of Object.keys(MOODS)) {

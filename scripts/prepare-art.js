@@ -13,29 +13,43 @@ const SOURCES = {
   elder: 'elder.png'
 };
 
+async function exists(filePath) {
+  try {
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function convertToWebp(inputPath, outputPath) {
+  const { data, info } = await sharp(inputPath)
+    .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
+    .toBuffer({ resolveWithObject: true });
+  await fs.writeFile(outputPath, data);
+  return { width: info.width, height: info.height, bytes: data.length };
+}
+
 const manifest = {};
 
 for (const [stage, filename] of Object.entries(SOURCES)) {
   const inputPath = path.join(ART_DIR, filename);
   const outputPath = path.join(ART_DIR, `${stage}.webp`);
-
-  const pipeline = sharp(inputPath).resize({
-    width: MAX_WIDTH,
-    withoutEnlargement: true
-  });
-
-  const { data, info } = await pipeline
-    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
-    .toBuffer({ resolveWithObject: true });
-
-  await fs.writeFile(outputPath, data);
+  const info = await convertToWebp(inputPath, outputPath);
   manifest[stage] = {
     file: `${stage}.webp`,
-    width: info.width,
-    height: info.height,
-    bytes: data.length
+    ...info
   };
-  console.log(`${stage}.webp: ${info.width}x${info.height} (${data.length} bytes)`);
+  console.log(`${stage}.webp: ${info.width}x${info.height} (${info.bytes} bytes)`);
+
+  const closedInput = path.join(ART_DIR, `${stage}-closed.png`);
+  if (await exists(closedInput)) {
+    const closedOutput = path.join(ART_DIR, `${stage}-closed.webp`);
+    const closedInfo = await convertToWebp(closedInput, closedOutput);
+    manifest[stage].closedFile = `${stage}-closed.webp`;
+    console.log(`${stage}-closed.webp: ${closedInfo.width}x${closedInfo.height} (${closedInfo.bytes} bytes)`);
+  }
 }
 
 await fs.writeFile(

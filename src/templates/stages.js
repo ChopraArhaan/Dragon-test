@@ -11,18 +11,20 @@ function stageScale(stageId) {
   return Math.min(1, Math.max(0.1, raw));
 }
 
-function loadStageArt(stageId) {
-  if (cache.has(stageId)) return cache.get(stageId);
+function loadStageArt(stageId, useClosed = false) {
   const meta = manifest[stageId] || manifest.adult;
+  const file = useClosed && meta.closedFile ? meta.closedFile : meta.file;
+  const key = `${stageId}:${file}`;
+  if (cache.has(key)) return cache.get(key);
   const scale = stageScale(stageId);
-  const buf = fs.readFileSync(path.join(ART_DIR, meta.file));
+  const buf = fs.readFileSync(path.join(ART_DIR, file));
   const entry = {
     href: `data:image/webp;base64,${buf.toString('base64')}`,
     width: Math.round(meta.width * scale),
     height: Math.round(meta.height * scale),
     scale
   };
-  cache.set(stageId, entry);
+  cache.set(key, entry);
   return entry;
 }
 
@@ -71,21 +73,6 @@ function zzzMarks(x, y, slow = false) {
   </g>`;
 }
 
-function eyelidOverlay(ex, ey, r, mode) {
-  const rx = Math.round(r * 1.15);
-  const ry = Math.round(r * 0.95);
-  if (mode === 'half') {
-    return `<g class="eyelid eyelid-half">
-      <path d="M ${ex - rx} ${ey} A ${rx} ${ry} 0 0 1 ${ex + rx} ${ey} Z" fill="#2A080C" stroke="#120406" stroke-width="1"/>
-      <line x1="${ex - rx}" y1="${ey}" x2="${ex + rx}" y2="${ey}" stroke="#120406" stroke-width="1.4" stroke-linecap="round"/>
-    </g>`;
-  }
-  return `<g class="eyelid eyelid-closed">
-    <ellipse cx="${ex}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#26070B" stroke="#120406" stroke-width="1"/>
-    <path d="M ${ex - rx + 1} ${ey} Q ${ex} ${ey + Math.round(ry * 0.55)} ${ex + rx - 1} ${ey}" fill="none" stroke="#0E0204" stroke-width="1.6" stroke-linecap="round"/>
-  </g>`;
-}
-
 function mouthPuff(mx, my) {
   return `<g transform="translate(${mx} ${my})" class="mouth-puff">
     <path d="M 0 0 C 8 -6, 18 -6, 26 -1 C 18 4, 9 5, 0 2 Z" fill="url(#mouthPuffGrad)"/>
@@ -97,7 +84,8 @@ export function renderDragon(ctx) {
   const stage = ctx.pet.growth.id;
   const moodId = ctx.pet.mood.id;
   const isEgg = stage === 'egg';
-  const art = loadStageArt(stage);
+  const useClosed = !isEgg && (moodId === 'sleepy' || moodId === 'asleep');
+  const art = loadStageArt(stage, useClosed);
   const x = Math.round(ctx.scene.dragonX - art.width / 2);
   const y = Math.round(ctx.scene.groundY - art.height);
   const shadowRx = Math.max(48, Math.round(art.width * 0.34));
@@ -105,24 +93,16 @@ export function renderDragon(ctx) {
 
   let imageFilter = '';
   if (moodId === 'sleepy') imageFilter = 'brightness(0.84)';
-  else if (moodId === 'asleep') imageFilter = 'brightness(0.62) saturate(0.45)';
+  else if (moodId === 'asleep') imageFilter = 'brightness(0.75) saturate(0.65)';
   else if (moodId === 'sulking') imageFilter = 'brightness(0.75) saturate(0.5)';
 
   let eyeOverlay = '';
-  if (!isEgg && points.eye) {
+  if (!isEgg && points.eye && moodId !== 'sleepy' && moodId !== 'asleep') {
     const ex = Math.round(x + points.eye.x * art.width);
     const ey = Math.round(y + points.eye.y * art.height);
     const r = Math.min(11, Math.max(6, Math.round(art.height * 0.032)));
-
-    if (moodId === 'sleepy' || moodId === 'asleep') {
-      eyeOverlay = eyelidOverlay(ex, ey, r, 'closed');
-    } else if (moodId === 'peckish') {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>${eyelidOverlay(ex, ey, r, 'half')}`;
-    } else if (moodId === 'sulking') {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow eye-glow-dim"/>`;
-    } else {
-      eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="eye-glow"/>`;
-    }
+    const dim = moodId === 'peckish' || moodId === 'sulking';
+    eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="${dim ? 'eye-glow eye-glow-dim' : 'eye-glow'}"/>`;
   }
 
   let smoke = '';
@@ -150,7 +130,12 @@ export function renderDragon(ctx) {
 
   const dust = moodId === 'asleep' ? dustSpecks(ctx.scene.width, ctx.scene.groundY) : '';
   const breathClass = moodId === 'sleepy' || moodId === 'asleep' ? 'dragon-breath dragon-breath-slow' : 'dragon-breath';
-  const droopAttr = moodId === 'sulking' ? ' transform="translate(0 6)"' : '';
+  const offsetAttr =
+    moodId === 'sulking'
+      ? ' transform="translate(0 6)"'
+      : moodId === 'peckish'
+        ? ' transform="translate(0 3)"'
+        : '';
   const origin = `${ctx.scene.dragonX}px ${ctx.scene.groundY}px`;
   const imgStyle = imageFilter ? ` style="filter:${imageFilter}"` : '';
 
@@ -160,7 +145,7 @@ export function renderDragon(ctx) {
       ${ambientEmbers(ctx.scene.width, ctx.scene.groundY, moodId)}
       ${dust}
       <ellipse cx="${ctx.scene.dragonX}" cy="${ctx.scene.groundY + 4}" rx="${shadowRx}" ry="10" fill="#050203" opacity="0.55"/>
-      <g${droopAttr}>
+      <g${offsetAttr}>
         <g class="${breathClass}" style="transform-origin:${origin}">
           <image href="${art.href}" x="${x}" y="${y}" width="${art.width}" height="${art.height}" preserveAspectRatio="xMidYMax meet"${imgStyle}/>
           ${eyeOverlay}

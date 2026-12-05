@@ -81,7 +81,7 @@ function stageMoodBar(growth, mood) {
     fill: UI.gold,
     weight: 700,
     letter: 1.1
-  })}${text(634, 132, growth.nextAt ? `${compact(growth.remaining)} COMMITS TO ${nextStageName(growth)}` : 'MAX LEVEL · LEGENDARY', {
+  })}${text(634, 132, growth.nextAt ? `${compact(growth.remaining)} ${growth.remaining === 1 ? 'COMMIT' : 'COMMITS'} TO ${nextStageName(growth)}` : 'MAX LEVEL · LEGENDARY', {
     size: 8.5,
     fill: UI.faint,
     weight: 600,
