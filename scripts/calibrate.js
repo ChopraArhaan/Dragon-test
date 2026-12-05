@@ -26,6 +26,8 @@ for (let i = 0; i < NAMES.length; i += 1) {
 
   const ex = pos?.eye ? Math.round(x0 + pos.eye.x * w) : null;
   const ey = pos?.eye ? Math.round(y0 + pos.eye.y * h) : null;
+  const mx = pos?.mouth ? Math.round(x0 + pos.mouth.x * w) : null;
+  const my = pos?.mouth ? Math.round(y0 + pos.mouth.y * h) : null;
   const sx = pos?.snout ? Math.round(x0 + pos.snout.x * w) : null;
   const sy = pos?.snout ? Math.round(y0 + pos.snout.y * h) : null;
 
@@ -35,7 +37,12 @@ for (let i = 0; i < NAMES.length; i += 1) {
       <line x1="${ex - i * CELL_W}" y1="${ey - 14}" x2="${ex - i * CELL_W}" y2="${ey + 14}" stroke="#00FFFF" stroke-width="2"/>
       <circle cx="${ex - i * CELL_W}" cy="${ey}" r="5" fill="none" stroke="#FFFF00" stroke-width="1.5"/>
     ` : ''}
-    ${sx != null ? `<circle cx="${sx - i * CELL_W}" cy="${sy}" r="4" fill="#00FF66" stroke="#000" stroke-width="1"/>` : ''}
+    ${mx != null ? `
+      <line x1="${mx - i * CELL_W - 10}" y1="${my}" x2="${mx - i * CELL_W + 10}" y2="${my}" stroke="#FF44AA" stroke-width="2"/>
+      <line x1="${mx - i * CELL_W}" y1="${my - 10}" x2="${mx - i * CELL_W}" y2="${my + 10}" stroke="#FF44AA" stroke-width="2"/>
+      <circle cx="${mx - i * CELL_W}" cy="${my}" r="4" fill="none" stroke="#FF99CC" stroke-width="1.2"/>
+    ` : ''}
+    ${sx != null ? `<circle cx="${sx - i * CELL_W}" cy="${sy}" r="3.5" fill="#00FF66" stroke="#000" stroke-width="1"/>` : ''}
     <text x="${CELL_W / 2}" y="${CELL_H - 8}" text-anchor="middle" fill="#FFF3D2" font-family="monospace" font-size="13" font-weight="700">${name.toUpperCase()}</text>
   </svg>`;
   composites.push({ input: Buffer.from(overlaySvg), left: i * CELL_W, top: 0 });

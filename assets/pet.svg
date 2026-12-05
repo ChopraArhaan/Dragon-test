@@ -119,19 +119,30 @@
     @keyframes hunger-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .dragon-breath { animation: dragon-breathe 4.6s ease-in-out infinite; }
+    .dragon-breath-slow { animation-duration: 6.8s; }
     .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
+    .eye-glow-dim { animation: eye-pulse-dim 4.4s ease-in-out infinite; }
     .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
+    .ember-single { animation: ember-pulse 2.6s ease-in-out infinite; }
     .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
+    .mouth-puff { animation: mouth-puff 6.5s ease-out infinite; opacity: 0; }
+    .zzz { animation: zzz-float 3.4s ease-out infinite; opacity: 0; }
+    .dust { animation: dust-float 6.4s ease-in-out infinite; }
     @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
     @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
+    @keyframes eye-pulse-dim { 0%,100% { opacity: 0.10; } 50% { opacity: 0.34; } }
     @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
+    @keyframes ember-pulse { 0%,100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.15); } }
     @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
+    @keyframes mouth-puff { 0%,68%,100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 76% { opacity: 0.9; transform: translate(4px, -2px) scale(1); } 90% { opacity: 0; transform: translate(16px, -6px) scale(1.15); } }
+    @keyframes zzz-float { 0% { opacity: 0; transform: translate(0,6px) scale(.8); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(8px,-18px) scale(1.1); } }
+    @keyframes dust-float { 0%,100% { opacity: .2; transform: translate(0,0); } 50% { opacity: .65; transform: translate(-5px,-6px); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
-      .dragon-breath, .eye-glow, .ember, .snout-smoke,
+      .dragon-breath, .dragon-breath-slow, .eye-glow, .eye-glow-dim, .ember, .ember-single, .snout-smoke, .mouth-puff, .zzz, .dust,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
-      .flame, .steam, .zzz, .smoke, .sparkle, .heart-float, .coin, .flag-wave,
-      .cloud, .star, .firefly, .wave, .dust, .confetti, .eye-blink, .heart-eyes,
+      .flame, .steam, .smoke, .sparkle, .heart-float, .coin, .flag-wave,
+      .cloud, .star, .firefly, .wave, .confetti, .eye-blink, .heart-eyes,
       .shoulder-flame, .speed-lines, .rumble, .hunger-bar, .speech-bubble {
         animation: none !important;
       }

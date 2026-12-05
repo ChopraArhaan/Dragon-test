@@ -41,6 +41,39 @@ test('every palette entry is a defined hex color', () => {
   }
 });
 
+const CALM_MOODS = ['happy', 'sleepy', 'peckish', 'asleep', 'sulking'];
+
+test('every stage x calm mood renders valid XML under 250 KB with clean CSS and matching status word', () => {
+  for (const stage of STAGES) {
+    for (const moodId of CALM_MOODS) {
+      const data = {
+        ...baseFixture,
+        totalCommits: stage.min + 5,
+        ...MOOD_OVERRIDES[moodId],
+        generatedAt: now.toISOString()
+      };
+      const pet = derivePet(data, null, now);
+      assert.equal(pet.growth.id, stage.id);
+      assert.equal(pet.mood.id, moodId);
+
+      const svg = renderCard({ data, pet, now, timeZone });
+      const bytes = Buffer.byteLength(svg, 'utf8');
+      assert.ok(bytes < 250 * 1024, `${stage.id} x ${moodId} exceeds 250 KB (${bytes} bytes)`);
+
+      const check = validateSvg(svg, { maxBytes: 250 * 1024 });
+      assert.ok(check.ok, `${stage.id} x ${moodId} failed: ${check.errors.join('; ')}`);
+
+      const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(svg);
+      assert.ok(styleMatch, `${stage.id} x ${moodId} missing <style>`);
+      assert.ok(!/(?:undefined|NaN|null|\{\{|\}\})/.test(styleMatch[1]), `${stage.id} x ${moodId} has unfilled CSS`);
+
+      const word = pet.mood.short.toUpperCase();
+      assert.ok(svg.includes(`MOOD ${word}`), `${stage.id} x ${moodId} missing sidebar MOOD ${word}`);
+      assert.ok(svg.includes(`${word} ${pet.hunger}%`), `${stage.id} x ${moodId} missing hunger ${word} ${pet.hunger}%`);
+    }
+  }
+});
+
 test('every stage x mood combination renders valid XML without undefined', () => {
   for (const stage of STAGES) {
     for (const moodId of Object.keys(MOODS)) {

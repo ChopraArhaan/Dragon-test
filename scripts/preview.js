@@ -99,53 +99,30 @@ for (const [stage, total] of [
   index.push(await writeCard(`stage-${stage}`, data, previousFrom(data)));
 }
 
-const moodCases = {
-  sleepy: { commitsToday: 0, currentStreak: 4, daysSinceLastCommit: 0 },
+const calmMoodCases = {
   happy: { commitsToday: 2, currentStreak: 4, daysSinceLastCommit: 0 },
-  hyper: { commitsToday: 6, currentStreak: 8, daysSinceLastCommit: 0 },
-  onFire: { commitsToday: 12, currentStreak: 12, daysSinceLastCommit: 0 },
+  sleepy: { commitsToday: 0, currentStreak: 4, daysSinceLastCommit: 0 },
   peckish: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 1 },
-  hungry: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 3 },
   sulking: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 8 },
   asleep: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 20 }
 };
 
-for (const [mood, overrides] of Object.entries(moodCases)) {
-  const data = baseData(overrides);
-  index.push(await writeCard(`mood-${mood}`, data, previousFrom(data, {
-    currentStreak: mood === 'sulking' || mood === 'asleep' ? 11 : data.currentStreak
-  })));
-}
-
-const accessoryCases = {
-  scarf: { data: { currentStreak: 4 } },
-  crown: { data: { currentStreak: 8 } },
-  'golden-aura': { data: { currentStreak: 35 } },
-  'flame-wings': { data: { currentStreak: 105 } },
-  glasses: { data: { weekly: { weekStart, prsOpened: 0, prsMerged: 0, issuesClosed: 0, reviews: 2 } }, prev: { weekly: { weekStart, prsOpened: 0, prsMerged: 0, issuesClosed: 0, reviews: 0 } } },
-  'heart-eyes': { data: { totalStars: 413 }, prev: { totalStars: 412 } },
-  'party-hat': { data: { followers: 50 }, prev: { followers: 42 } },
-  flag: { data: { weekly: { weekStart, prsOpened: 3, prsMerged: 0, issuesClosed: 0, reviews: 0 } }, prev: { weekly: { weekStart, prsOpened: 2, prsMerged: 0, issuesClosed: 0, reviews: 0 } } },
-  coin: { data: { weekly: { weekStart, prsOpened: 0, prsMerged: 0, issuesClosed: 2, reviews: 0 } }, prev: { weekly: { weekStart, prsOpened: 0, prsMerged: 0, issuesClosed: 1, reviews: 0 } } },
-  merged: { data: { weekly: { weekStart, prsOpened: 1, prsMerged: 2, issuesClosed: 0, reviews: 0 } }, prev: { weekly: { weekStart, prsOpened: 1, prsMerged: 1, issuesClosed: 0, reviews: 0 } } },
-  'night-cap': { data: { latestCommit: { ...baseData().latestCommit, localHour: 1, localMinute: 12, timestamp: Date.parse('2026-11-17T19:42:00Z') } } },
-  beach: { data: { latestCommit: { ...baseData().latestCommit, localWeekday: 6, localDate: '2026-11-14' }, daysSinceLastCommit: 4, commitsToday: 0 } },
-  'language-python': { data: { language: { name: 'Python', percent: 62, color: '#3572A5' } } },
-  'language-javascript': { data: { language: { name: 'JavaScript', percent: 51, color: '#F1E05A' } } },
-  'language-rust': { data: { language: { name: 'Rust', percent: 44, color: '#DEA584' } } },
-  'streak-broken': { data: { currentStreak: 0, daysSinceLastCommit: 2 }, prev: { currentStreak: 9 } }
-};
-
-for (const [name, test] of Object.entries(accessoryCases)) {
-  const data = baseData(test.data || {});
-  const previous = previousFrom(data, test.prev || {});
-  index.push(await writeCard(`accessory-${name}`, data, previous));
+for (const [stage, total] of [
+  ['egg', 18],
+  ['hatchling', 120],
+  ['young', 360],
+  ['adult', 900],
+  ['elder', 2600]
+]) {
+  for (const [mood, overrides] of Object.entries(calmMoodCases)) {
+    const data = baseData({ totalCommits: total, ...overrides });
+    index.push(await writeCard(`calm-${stage}-${mood}`, data, previousFrom(data)));
+  }
 }
 
 const groups = [
-  ['Growth stages', index.filter((item) => item.name.startsWith('stage-'))],
-  ['Moods', index.filter((item) => item.name.startsWith('mood-'))],
-  ['Accessories and reactions', index.filter((item) => item.name.startsWith('accessory-'))]
+  ['Growth stages (happy)', index.filter((item) => item.name.startsWith('stage-'))],
+  ['All stages x calm moods', index.filter((item) => item.name.startsWith('calm-'))]
 ];
 
 const html = `<!doctype html>
