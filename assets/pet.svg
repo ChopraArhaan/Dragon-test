@@ -39,24 +39,6 @@
       <stop offset="72%" stop-color="#FF6D00"/>
       <stop offset="100%" stop-color="#B80C09" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="volcanicGlow" cx="50%" cy="54%" r="55%">
-      <stop offset="0%" stop-color="#8F1D14" stop-opacity="0.55"/>
-      <stop offset="55%" stop-color="#3D0B10" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#0B0609" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="eyeGlow" x="-55%" y="-55%" width="210%" height="210%">
-      <feGaussianBlur stdDeviation="3.6" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="fireGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0D1930"/>
       <stop offset="1" stop-color="#223555"/>
@@ -168,8 +150,17 @@
     @keyframes egg-wobble-hard { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
     @keyframes hunger-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .dragon-breath { animation: dragon-breathe 4.6s ease-in-out infinite; }
+    .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
+    .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
+    .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
+    @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+    @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
+    @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
+    @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
+      .dragon-breath, .eye-glow, .ember, .snout-smoke,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
       .flame, .steam, .zzz, .smoke, .sparkle, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .dust, .confetti, .eye-blink, .heart-eyes,
