@@ -41,11 +41,9 @@ test('every palette entry is a defined hex color', () => {
   }
 });
 
-const CALM_MOODS = ['happy', 'sleepy', 'peckish', 'asleep', 'sulking'];
-
-test('every stage x calm mood renders valid XML under 250 KB with clean CSS and matching status word', () => {
+test('every stage x mood combination renders valid XML under 250 KB with clean CSS and matching status word', () => {
   for (const stage of STAGES) {
-    for (const moodId of CALM_MOODS) {
+    for (const moodId of Object.keys(MOODS)) {
       const data = {
         ...baseFixture,
         totalCommits: stage.min + 5,
@@ -62,6 +60,10 @@ test('every stage x calm mood renders valid XML under 250 KB with clean CSS and 
 
       const check = validateSvg(svg, { maxBytes: 250 * 1024 });
       assert.ok(check.ok, `${stage.id} x ${moodId} failed: ${check.errors.join('; ')}`);
+
+      const svgNoData = svg.replace(/data:image\/[^"']+/g, 'data:image/stripped');
+      assert.ok(!svgNoData.includes('undefined'), `${stage.id} x ${moodId} contains "undefined"`);
+      assert.ok(!svgNoData.includes('NaN'), `${stage.id} x ${moodId} contains "NaN"`);
 
       const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(svg);
       assert.ok(styleMatch, `${stage.id} x ${moodId} missing <style>`);
