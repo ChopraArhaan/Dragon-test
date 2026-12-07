@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T16:23:05.290Z",
+  "generatedAt": "2026-12-07T20:46:07.891Z",
   "login": "ChopraArhaan",
-  "totalCommits": 211,
-  "currentStreak": 23,
-  "longestStreak": 23,
+  "totalCommits": 215,
+  "currentStreak": 24,
+  "longestStreak": 24,
   "totalStars": 8,
   "followers": 5,
   "hunger": 100,
   "language": "Python",
   "weekly": {
-    "weekStart": "2026-11-30",
-    "prsOpened": 7,
-    "prsMerged": 7,
-    "issuesClosed": 5,
+    "weekStart": "2026-12-07",
+    "prsOpened": 1,
+    "prsMerged": 1,
+    "issuesClosed": 0,
     "reviews": 0
   },
-  "latestCommitAt": 1796503463000
+  "latestCommitAt": 1796656567000
 }
