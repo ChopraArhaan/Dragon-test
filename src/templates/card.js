@@ -289,6 +289,11 @@ export function renderCard({ data, pet, now, timeZone }) {
       <stop offset="45%" stop-color="#FF9E00" stop-opacity="0.85"/>
       <stop offset="100%" stop-color="#D62828" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="eggFireGlow" cx="50%" cy="52%" r="52%">
+      <stop offset="0%" stop-color="#FFB703" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#FF5400" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#B80C09" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${p.skyTop}"/>
       <stop offset="1" stop-color="${p.skyBottom}"/>
@@ -405,28 +410,45 @@ export function renderCard({ data, pet, now, timeZone }) {
     @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .dragon-breath { animation: dragon-breathe 4.6s ease-in-out infinite; }
     .dragon-breath-slow { animation-duration: 6.8s; }
+    .dragon-breath-fast { animation-duration: 2.2s; }
+    .dragon-rumble { animation: dragon-rumble 0.36s steps(2, end) infinite; }
     .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
+    .eye-glow-fast { animation: eye-pulse-fast 1.4s ease-in-out infinite; }
     .eye-glow-dim { animation: eye-pulse-dim 4.4s ease-in-out infinite; }
     .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
     .ember-single { animation: ember-pulse 2.6s ease-in-out infinite; }
     .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
     .mouth-puff { animation: mouth-puff 6.5s ease-out infinite; opacity: 0; }
+    .mouth-flame { animation: flame-flicker 0.42s steps(2, end) infinite alternate; }
+    .mouth-flame-hyper { animation: flame-flicker 0.32s ease-in-out infinite alternate; }
+    .sparkle { animation: sparkle-twinkle 1.6s ease-in-out infinite; }
+    .egg-crack-pulse { animation: egg-crack-pulse 1.5s ease-in-out infinite; }
+    .rumble-label { animation: rumble-fade 1.8s ease-in-out infinite; }
     .zzz { animation: zzz-float 3.4s ease-out infinite; opacity: 0; }
     .dust { animation: dust-float 6.4s ease-in-out infinite; }
     @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+    @keyframes dragon-rumble { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.6px); } }
     @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
+    @keyframes eye-pulse-fast { 0%,100% { opacity: 0.45; } 50% { opacity: 0.96; } }
     @keyframes eye-pulse-dim { 0%,100% { opacity: 0.10; } 50% { opacity: 0.34; } }
     @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
     @keyframes ember-pulse { 0%,100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.15); } }
     @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
     @keyframes mouth-puff { 0%,68%,100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 76% { opacity: 0.9; transform: translate(4px, -2px) scale(1); } 90% { opacity: 0; transform: translate(16px, -6px) scale(1.15); } }
+    @keyframes flame-flicker { 0% { transform: scale(0.95) rotate(-1deg); opacity: 0.88; } 100% { transform: scale(1.06) rotate(1.5deg); opacity: 1; } }
+    @keyframes sparkle-twinkle { 0%,100% { opacity: 0.25; transform: scale(0.75); } 50% { opacity: 0.95; transform: scale(1.15); } }
+    @keyframes egg-crack-pulse { 0%,100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.9; transform: scale(1.04); } }
+    @keyframes rumble-fade { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
     @keyframes zzz-float { 0% { opacity: 0; transform: translate(0,6px) scale(.8); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(8px,-18px) scale(1.1); } }
     @keyframes dust-float { 0%,100% { opacity: .2; transform: translate(0,0); } 50% { opacity: .65; transform: translate(-5px,-6px); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
-      .dragon-breath, .dragon-breath-slow, .eye-glow, .eye-glow-dim, .ember, .ember-single, .snout-smoke, .mouth-puff, .zzz, .dust,
+      .dragon-breath, .dragon-breath-slow, .dragon-breath-fast, .dragon-rumble,
+      .eye-glow, .eye-glow-fast, .eye-glow-dim, .ember, .ember-single,
+      .snout-smoke, .mouth-puff, .mouth-flame, .mouth-flame-hyper,
+      .sparkle, .egg-crack-pulse, .rumble-label, .zzz, .dust,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
-      .flame, .steam, .smoke, .sparkle, .heart-float, .coin, .flag-wave,
+      .flame, .steam, .smoke, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .confetti, .eye-blink, .heart-eyes,
       .shoulder-flame, .speed-lines, .rumble, .hunger-bar, .speech-bubble {
         animation: none !important;

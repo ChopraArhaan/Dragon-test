@@ -99,10 +99,13 @@ for (const [stage, total] of [
   index.push(await writeCard(`stage-${stage}`, data, previousFrom(data)));
 }
 
-const calmMoodCases = {
+const allMoodCases = {
   happy: { commitsToday: 2, currentStreak: 4, daysSinceLastCommit: 0 },
+  hyper: { commitsToday: 6, currentStreak: 8, daysSinceLastCommit: 0 },
+  onFire: { commitsToday: 12, currentStreak: 12, daysSinceLastCommit: 0 },
   sleepy: { commitsToday: 0, currentStreak: 4, daysSinceLastCommit: 0 },
   peckish: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 1 },
+  hungry: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 3 },
   sulking: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 8 },
   asleep: { commitsToday: 0, currentStreak: 0, daysSinceLastCommit: 20 }
 };
@@ -114,15 +117,15 @@ for (const [stage, total] of [
   ['adult', 900],
   ['elder', 2600]
 ]) {
-  for (const [mood, overrides] of Object.entries(calmMoodCases)) {
+  for (const [mood, overrides] of Object.entries(allMoodCases)) {
     const data = baseData({ totalCommits: total, ...overrides });
-    index.push(await writeCard(`calm-${stage}-${mood}`, data, previousFrom(data)));
+    index.push(await writeCard(`mood-${stage}-${mood}`, data, previousFrom(data)));
   }
 }
 
 const groups = [
   ['Growth stages (happy)', index.filter((item) => item.name.startsWith('stage-'))],
-  ['All stages x calm moods', index.filter((item) => item.name.startsWith('calm-'))]
+  ['All stages x all 8 moods', index.filter((item) => item.name.startsWith('mood-'))]
 ];
 
 const html = `<!doctype html>
