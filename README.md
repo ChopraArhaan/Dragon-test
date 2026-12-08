@@ -153,17 +153,29 @@ npm test
 ### Moods & hunger
 
 - **Moods** (`src/pet.js` & `src/templates/stages.js`):
-  - `happy`: normal eye glow and an occasional small flame puff from the mouth.
-  - `sleepy`: closed eyelid, dimmed image, slow breathing, nostril smoke, and `z` marks.
-  - `peckish`: half-closed eyelid and dimmed eye glow.
-  - `asleep`: closed eyelid, strongly dimmed and desaturated image, dust specks, and slow `z` marks.
-  - `sulking`: dimmed and desaturated image, drooped offset, and a single ember.
-  The egg stage uses only glow/dimming and ambient effects (no eyelid or mouth puff).
+  - `onFire` (10+ commits today): embeds `assets/dragon/fire/<stage>-fire.webp`
+    across the dragon panel with rising embers, bottom warm-edge pulse, and slow
+    scene breathing when present; falls back to the normal cutout with
+    `brightness(1.1)`, faster eye pulse, and embers if missing (egg uses radial
+    glow and crack pulse).
+  - `hyper` (5+ commits today): sparkles, rising embers, faster breathing, and
+    a warmer glow.
+  - `happy` (1–4 commits today): normal eye glow, embers, and nostril smoke.
+  - `hungry` (3+ rest days): rumble shake, `*rumble*` label, and embers.
+  - `sleepy` (0 today, <24h): `brightness(0.84)`, slow breathing, nostril smoke,
+    and `z` marks (uses `<stage>-closed.webp` when present).
+  - `peckish` (1+ rest days): dimmed eye glow and lowered head (`translate 0 3`).
+  - `asleep` (14+ rest days): `brightness(0.75) saturate(0.65)`, dust specks, and
+    slow `z` marks (uses `<stage>-closed.webp` when present).
+  - `sulking` (7+ rest days): `brightness(0.75) saturate(0.5)`, drooped offset,
+    and a single pulsing ember.
+  The egg stage uses only glow/dimming and ambient effects.
 - **Hunger** (`0–100%`): drains `9` points per rest day and refills up to `35`
   points from today's commits (plus `+25` for 24h after a **Feed** issue).
   The hunger bar and sidebar `MOOD` readout display the same status word.
 - **Animations**: bottom-anchored breathing (`scaleY`), pulsing eye glow, rising
-  embers, snout smoke, and mouth flame puffs (all disabled under `prefers-reduced-motion`).
+  embers, sparkles, rumble shake, and snout smoke (all disabled under
+  `prefers-reduced-motion`).
 
 ## 6. Data sources & limitations
 

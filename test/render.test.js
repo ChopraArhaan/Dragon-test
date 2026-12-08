@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { STAGES, MOODS, derivePet } from '../src/pet.js';
 import { renderCard } from '../src/templates/card.js';
+import { hasFireScene } from '../src/templates/stages.js';
 import { STAGE_PALETTES, SCENES, UI } from '../src/templates/palette.js';
 import { validateSvg } from '../src/svg-check.js';
 
@@ -72,7 +73,25 @@ test('every stage x mood combination renders valid XML under 250 KB with clean C
       const word = pet.mood.short.toUpperCase();
       assert.ok(svg.includes(`MOOD ${word}`), `${stage.id} x ${moodId} missing sidebar MOOD ${word}`);
       assert.ok(svg.includes(`${word} ${pet.hunger}%`), `${stage.id} x ${moodId} missing hunger ${word} ${pet.hunger}%`);
+      assert.ok(!svg.includes('mouth-flame') && !svg.includes('mouth-puff'), `${stage.id} x ${moodId} still contains vector flame classes`);
     }
+  }
+});
+
+test('onFire falls back to normal dragon with brightness(1.1), fast eye pulse, and embers when fire scene is missing', () => {
+  const data = {
+    ...baseFixture,
+    totalCommits: 900,
+    ...MOOD_OVERRIDES.onFire,
+    generatedAt: now.toISOString()
+  };
+  const pet = derivePet(data, null, now);
+  const svg = renderCard({ data, pet, now, timeZone });
+  if (!hasFireScene('adult')) {
+    assert.ok(!svg.includes('mood-onFire fire-scene'), 'missing fire scene should not render fire-scene class');
+    assert.ok(svg.includes('brightness(1.1)'), 'fallback onFire should use brightness(1.1)');
+    assert.ok(svg.includes('eye-glow-fast'), 'fallback onFire should use eye-glow-fast');
+    assert.ok(svg.includes('ambient-embers'), 'fallback onFire should include rising embers');
   }
 });
 
