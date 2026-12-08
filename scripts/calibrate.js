@@ -30,6 +30,8 @@ for (let i = 0; i < NAMES.length; i += 1) {
   const my = pos?.mouth ? Math.round(y0 + pos.mouth.y * h) : null;
   const sx = pos?.snout ? Math.round(x0 + pos.snout.x * w) : null;
   const sy = pos?.snout ? Math.round(y0 + pos.snout.y * h) : null;
+  const bx = pos?.belly ? Math.round(x0 + pos.belly.x * w) : null;
+  const by = pos?.belly ? Math.round(y0 + pos.belly.y * h) : null;
 
   const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CELL_W}" height="${CELL_H}">
     ${ex != null ? `
@@ -41,6 +43,11 @@ for (let i = 0; i < NAMES.length; i += 1) {
       <line x1="${mx - i * CELL_W - 10}" y1="${my}" x2="${mx - i * CELL_W + 10}" y2="${my}" stroke="#FF44AA" stroke-width="2"/>
       <line x1="${mx - i * CELL_W}" y1="${my - 10}" x2="${mx - i * CELL_W}" y2="${my + 10}" stroke="#FF44AA" stroke-width="2"/>
       <circle cx="${mx - i * CELL_W}" cy="${my}" r="4" fill="none" stroke="#FF99CC" stroke-width="1.2"/>
+    ` : ''}
+    ${bx != null ? `
+      <line x1="${bx - i * CELL_W - 10}" y1="${by}" x2="${bx - i * CELL_W + 10}" y2="${by}" stroke="#FFE600" stroke-width="2"/>
+      <line x1="${bx - i * CELL_W}" y1="${by - 10}" x2="${bx - i * CELL_W}" y2="${by + 10}" stroke="#FFE600" stroke-width="2"/>
+      <circle cx="${bx - i * CELL_W}" cy="${by}" r="4" fill="none" stroke="#FF9900" stroke-width="1.2"/>
     ` : ''}
     ${sx != null ? `<circle cx="${sx - i * CELL_W}" cy="${sy}" r="3.5" fill="#00FF66" stroke="#000" stroke-width="1"/>` : ''}
     <text x="${CELL_W / 2}" y="${CELL_H - 8}" text-anchor="middle" fill="#FFF3D2" font-family="monospace" font-size="13" font-weight="700">${name.toUpperCase()}</text>

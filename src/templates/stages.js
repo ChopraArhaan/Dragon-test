@@ -105,6 +105,32 @@ function sparkles(cx, cy) {
     .join('')}</g>`;
 }
 
+function hungryBellyEffects(bx, by, sceneWidth) {
+  const rings = `<g transform="translate(${bx} ${by})">${[0, -0.4, -0.8]
+    .map(
+      (delay) =>
+        `<circle cx="0" cy="0" r="18" fill="none" stroke="#FFB703" stroke-width="1.6" class="belly-ring" style="animation-delay:${delay}s"/>`
+    )
+    .join('')}</g>`;
+
+  const waves = `<g class="rumble-wave">
+    <path d="M ${bx - 22} ${by - 7} Q ${bx - 26} ${by - 3} ${bx - 22} ${by + 1} Q ${bx - 18} ${by + 5} ${bx - 22} ${by + 9}" fill="none" stroke="#F2C14E" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M ${bx - 29} ${by - 4} Q ${bx - 32} ${by} ${bx - 29} ${by + 4}" fill="none" stroke="#FF8800" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M ${bx + 22} ${by - 7} Q ${bx + 26} ${by - 3} ${bx + 22} ${by + 1} Q ${bx + 18} ${by + 5} ${bx + 22} ${by + 9}" fill="none" stroke="#F2C14E" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M ${bx + 29} ${by - 4} Q ${bx + 32} ${by} ${bx + 29} ${by + 4}" fill="none" stroke="#FF8800" stroke-width="1.3" stroke-linecap="round"/>
+  </g>`;
+
+  const pillX = Math.min(sceneWidth - 82, bx + 28);
+  const pillY = by - 6;
+  const pill = `<g transform="translate(${pillX} ${pillY}) rotate(-6)">
+    <g class="rumble-pill">
+      <rect x="0" y="-12" width="70" height="18" rx="6" fill="#0B0406" fill-opacity="0.86" stroke="#F2C14E" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="35" y="0.5" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#F2C14E" letter-spacing="0.5">*grumble*</text>
+    </g>
+  </g>`;
+
+  return `${rings}${waves}${pill}`;
+}
 function eggFireEffects(cx, cy, width, height, moodId) {
   if (!['onFire', 'hyper', 'hungry'].includes(moodId)) return '';
   const rx = Math.round(width * 0.65);
@@ -162,9 +188,11 @@ export function renderDragon(ctx) {
     const cls =
       moodId === 'onFire'
         ? 'eye-glow-fast'
-        : moodId === 'peckish' || moodId === 'sulking'
-          ? 'eye-glow eye-glow-dim'
-          : 'eye-glow';
+        : moodId === 'hungry'
+          ? 'eye-glow-hungry'
+          : moodId === 'peckish' || moodId === 'sulking'
+            ? 'eye-glow eye-glow-dim'
+            : 'eye-glow';
     eyeOverlay = `<circle cx="${ex}" cy="${ey}" r="${r}" fill="url(#eyePulseGrad)" class="${cls}"/>`;
   }
 
@@ -185,9 +213,14 @@ export function renderDragon(ctx) {
     ? `<ellipse cx="${ctx.scene.dragonX}" cy="${Math.round(y + art.height * 0.5)}" rx="${Math.round(art.width * 0.55)}" ry="${Math.round(art.height * 0.52)}" fill="url(#hyperWarmGlow)"/>`
     : '';
   const hyperFx = moodId === 'hyper' ? sparkles(ctx.scene.dragonX, Math.round(y + art.height * 0.5)) : '';
-  const rumbleText = moodId === 'hungry'
-    ? `<text x="${Math.max(24, Math.round(ctx.scene.dragonX - art.width * 0.46))}" y="${Math.round(ctx.scene.groundY - art.height * 0.44)}" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#F2C14E" letter-spacing="1.2" class="rumble-label">*rumble*</text>`
-    : '';
+  const hungryFx =
+    !isEgg && moodId === 'hungry' && points.belly
+      ? hungryBellyEffects(
+          Math.round(x + points.belly.x * art.width),
+          Math.round(y + points.belly.y * art.height),
+          ctx.scene.width
+        )
+      : '';
 
   let zzz = '';
   if (moodId === 'sleepy' || moodId === 'asleep') {
@@ -229,7 +262,7 @@ export function renderDragon(ctx) {
           ${smoke}
         </g>
       </g>
-      ${rumbleText}
+      ${hungryFx}
       ${zzz}
     </g>`
   };

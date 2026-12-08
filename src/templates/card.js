@@ -424,6 +424,7 @@ export function renderCard({ data, pet, now, timeZone }) {
     .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
     .eye-glow-fast { animation: eye-pulse-fast 1.4s ease-in-out infinite; }
     .eye-glow-dim { animation: eye-pulse-dim 4.4s ease-in-out infinite; }
+    .eye-glow-hungry { animation: eye-pulse-hungry 5.2s ease-in-out infinite; }
     .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
     .ember-single { animation: ember-pulse 2.6s ease-in-out infinite; }
     .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
@@ -431,30 +432,35 @@ export function renderCard({ data, pet, now, timeZone }) {
     .fire-edge-glow { animation: fire-edge-pulse 3.4s ease-in-out infinite; }
     .sparkle { animation: sparkle-twinkle 1.6s ease-in-out infinite; }
     .egg-crack-pulse { animation: egg-crack-pulse 1.5s ease-in-out infinite; }
-    .rumble-label { animation: rumble-fade 1.8s ease-in-out infinite; }
+    .belly-ring { animation: belly-ring-expand 1.2s ease-out infinite; opacity: 0; }
+    .rumble-wave { animation: rumble-wave-pulse 0.6s ease-in-out infinite alternate; }
+    .rumble-pill { animation: rumble-jitter 0.45s steps(2, end) infinite; }
     .zzz { animation: zzz-float 3.4s ease-out infinite; opacity: 0; }
     .dust { animation: dust-float 6.4s ease-in-out infinite; }
     @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
     @keyframes fire-scene-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.01); } }
     @keyframes fire-edge-pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
-    @keyframes dragon-rumble { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.6px); } }
+    @keyframes dragon-rumble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
     @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
     @keyframes eye-pulse-fast { 0%,100% { opacity: 0.45; } 50% { opacity: 0.96; } }
     @keyframes eye-pulse-dim { 0%,100% { opacity: 0.10; } 50% { opacity: 0.34; } }
+    @keyframes eye-pulse-hungry { 0%,100% { opacity: 0.15; } 50% { opacity: 0.48; } }
     @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
     @keyframes ember-pulse { 0%,100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.15); } }
     @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
     @keyframes sparkle-twinkle { 0%,100% { opacity: 0.25; transform: scale(0.75); } 50% { opacity: 0.95; transform: scale(1.15); } }
     @keyframes egg-crack-pulse { 0%,100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.9; transform: scale(1.04); } }
-    @keyframes rumble-fade { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+    @keyframes belly-ring-expand { 0% { opacity: 0.85; transform: scale(0.35); } 100% { opacity: 0; transform: scale(1.65); } }
+    @keyframes rumble-wave-pulse { 0% { opacity: 0.35; transform: translateX(0); } 100% { opacity: 0.88; transform: translateX(1.5px); } }
+    @keyframes rumble-jitter { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(1px, -0.8px); } }
     @keyframes zzz-float { 0% { opacity: 0; transform: translate(0,6px) scale(.8); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(8px,-18px) scale(1.1); } }
     @keyframes dust-float { 0%,100% { opacity: .2; transform: translate(0,0); } 50% { opacity: .65; transform: translate(-5px,-6px); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
       .dragon-breath, .dragon-breath-slow, .dragon-breath-fast, .dragon-rumble,
-      .eye-glow, .eye-glow-fast, .eye-glow-dim, .ember, .ember-single,
+      .eye-glow, .eye-glow-fast, .eye-glow-dim, .eye-glow-hungry, .ember, .ember-single,
       .snout-smoke, .fire-scene-scale, .fire-edge-glow,
-      .sparkle, .egg-crack-pulse, .rumble-label, .zzz, .dust,
+      .sparkle, .egg-crack-pulse, .belly-ring, .rumble-wave, .rumble-pill, .zzz, .dust,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
       .flame, .steam, .smoke, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .confetti, .eye-blink, .heart-eyes,
