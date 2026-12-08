@@ -2,7 +2,7 @@ import { UI, STAGE_PALETTES } from './palette.js';
 import { esc, rect, pixelRoundRect, text } from './primitives.js';
 import { sceneForNow, formatShortDate } from '../time.js';
 import { renderBackdrop, scenePalette } from './scenes.js';
-import { renderDragon, dragonAnchors } from './stages.js';
+import { renderDragon, dragonAnchors, hasFireScene } from './stages.js';
 import { hungerBar } from './effects.js';
 
 const WIDTH = 960;
@@ -284,14 +284,28 @@ export function renderCard({ data, pet, now, timeZone }) {
       <stop offset="45%" stop-color="#FF9E00" stop-opacity="0.65"/>
       <stop offset="100%" stop-color="#FF3B00" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="mouthPuffGrad" cx="20%" cy="50%" r="80%">
-      <stop offset="0%" stop-color="#FFF7CC" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#FF9E00" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#D62828" stop-opacity="0"/>
-    </radialGradient>
     <radialGradient id="eggFireGlow" cx="50%" cy="52%" r="52%">
       <stop offset="0%" stop-color="#FFB703" stop-opacity="0.72"/>
       <stop offset="55%" stop-color="#FF5400" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#B80C09" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hyperWarmGlow" cx="50%" cy="52%" r="52%">
+      <stop offset="0%" stop-color="#FF8800" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#C91E24" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#14070B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fireFloorShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0406" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#0B0406" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0B0406" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="fireEdgeGlow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FF6D00" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#FF6D00" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bellyRumbleGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF8800" stop-opacity="0.9"/>
+      <stop offset="52%" stop-color="#E63928" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="#B80C09" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
@@ -415,38 +429,43 @@ export function renderCard({ data, pet, now, timeZone }) {
     .eye-glow { animation: eye-pulse 3.6s ease-in-out infinite; }
     .eye-glow-fast { animation: eye-pulse-fast 1.4s ease-in-out infinite; }
     .eye-glow-dim { animation: eye-pulse-dim 4.4s ease-in-out infinite; }
+    .eye-glow-hungry { animation: eye-pulse-hungry 5.2s ease-in-out infinite; }
     .ember { animation: ember-rise 5.4s ease-out infinite; opacity: 0; }
     .ember-single { animation: ember-pulse 2.6s ease-in-out infinite; }
     .snout-smoke { animation: smoke-rise 4.2s ease-out infinite; opacity: 0; }
-    .mouth-puff { animation: mouth-puff 6.5s ease-out infinite; opacity: 0; }
-    .mouth-flame { animation: flame-flicker 0.42s steps(2, end) infinite alternate; }
-    .mouth-flame-hyper { animation: flame-flicker 0.32s ease-in-out infinite alternate; }
+    .fire-scene-scale { animation: fire-scene-breathe 9s ease-in-out infinite; }
+    .fire-edge-glow { animation: fire-edge-pulse 3.4s ease-in-out infinite; }
     .sparkle { animation: sparkle-twinkle 1.6s ease-in-out infinite; }
     .egg-crack-pulse { animation: egg-crack-pulse 1.5s ease-in-out infinite; }
-    .rumble-label { animation: rumble-fade 1.8s ease-in-out infinite; }
+    .belly-glow { animation: belly-glow-pulse 1.2s ease-in-out infinite; }
+    .rumble-wave { animation: rumble-wave-pulse 0.6s ease-in-out infinite alternate; }
+    .rumble-pill { animation: rumble-jitter 0.45s steps(2, end) infinite; }
     .zzz { animation: zzz-float 3.4s ease-out infinite; opacity: 0; }
     .dust { animation: dust-float 6.4s ease-in-out infinite; }
     @keyframes dragon-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
-    @keyframes dragon-rumble { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.6px); } }
+    @keyframes fire-scene-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.01); } }
+    @keyframes fire-edge-pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+    @keyframes dragon-rumble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
     @keyframes eye-pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.72; } }
     @keyframes eye-pulse-fast { 0%,100% { opacity: 0.45; } 50% { opacity: 0.96; } }
     @keyframes eye-pulse-dim { 0%,100% { opacity: 0.10; } 50% { opacity: 0.34; } }
+    @keyframes eye-pulse-hungry { 0%,100% { opacity: 0.15; } 50% { opacity: 0.48; } }
     @keyframes ember-rise { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(8px, -110px) scale(1.1); } }
     @keyframes ember-pulse { 0%,100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.15); } }
     @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0,4px) scale(.85); } 25% { opacity: .45; } 100% { opacity: 0; transform: translate(6px,-24px) scale(1.15); } }
-    @keyframes mouth-puff { 0%,68%,100% { opacity: 0; transform: translate(0, 0) scale(0.6); } 76% { opacity: 0.9; transform: translate(4px, -2px) scale(1); } 90% { opacity: 0; transform: translate(16px, -6px) scale(1.15); } }
-    @keyframes flame-flicker { 0% { transform: scale(0.95) rotate(-1deg); opacity: 0.88; } 100% { transform: scale(1.06) rotate(1.5deg); opacity: 1; } }
     @keyframes sparkle-twinkle { 0%,100% { opacity: 0.25; transform: scale(0.75); } 50% { opacity: 0.95; transform: scale(1.15); } }
     @keyframes egg-crack-pulse { 0%,100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.9; transform: scale(1.04); } }
-    @keyframes rumble-fade { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+    @keyframes belly-glow-pulse { 0%,100% { opacity: 0.25; transform: scale(0.75); } 50% { opacity: 0.85; transform: scale(1.2); } }
+    @keyframes rumble-wave-pulse { 0% { opacity: 0.35; transform: translateX(0); } 100% { opacity: 0.88; transform: translateX(1.5px); } }
+    @keyframes rumble-jitter { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(1px, -0.8px); } }
     @keyframes zzz-float { 0% { opacity: 0; transform: translate(0,6px) scale(.8); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(8px,-18px) scale(1.1); } }
     @keyframes dust-float { 0%,100% { opacity: .2; transform: translate(0,0); } 50% { opacity: .65; transform: translate(-5px,-6px); } }
     @media (prefers-color-scheme: dark) { .frame { stroke: #6E84A7; } }
     @media (prefers-reduced-motion: reduce) {
       .dragon-breath, .dragon-breath-slow, .dragon-breath-fast, .dragon-rumble,
-      .eye-glow, .eye-glow-fast, .eye-glow-dim, .ember, .ember-single,
-      .snout-smoke, .mouth-puff, .mouth-flame, .mouth-flame-hyper,
-      .sparkle, .egg-crack-pulse, .rumble-label, .zzz, .dust,
+      .eye-glow, .eye-glow-fast, .eye-glow-dim, .eye-glow-hungry, .ember, .ember-single,
+      .snout-smoke, .fire-scene-scale, .fire-edge-glow,
+      .sparkle, .egg-crack-pulse, .belly-glow, .rumble-wave, .rumble-pill, .zzz, .dust,
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
       .flame, .steam, .smoke, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .confetti, .eye-blink, .heart-eyes,
@@ -456,21 +475,23 @@ export function renderCard({ data, pet, now, timeZone }) {
     }
   </style>`;
 
+  const useFireScene = pet.mood.id === 'onFire' && hasFireScene(pet.growth.id);
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="petTitle petDesc" data-generator="profile-dragon">
   <title id="petTitle">${esc(title)}</title>
   <desc id="petDesc">${esc(desc)}</desc>
   ${defs}
   ${styles}
   <g clip-path="url(#cardClip)">
-    ${renderBackdrop({
+    ${useFireScene ? '' : renderBackdrop({
       scene: { ...scene, dragonX: SCENE_WIDTH * 0.5 },
       pet,
       width: SCENE_WIDTH,
       height: HEIGHT,
       groundY: GROUND_Y
     })}
-    ${sceneBadges(scene, pet, p, now, timeZone)}
     ${dragon.markup}
+    ${sceneBadges(scene, pet, p, now, timeZone)}
     ${hungerBar({
       x: 191,
       y: 432,
