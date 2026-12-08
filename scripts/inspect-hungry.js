@@ -12,26 +12,25 @@ async function renderPng(svg, stage) {
   return new Resvg(patched, { fitTo: { mode: 'width', value: 960 } }).render().asPng();
 }
 
-// 1. Three forced animation moments on adult hungry
-const adultSvg = await fs.readFile('previews/mood-adult-hungry.svg', 'utf8');
+// 1. Forced animation moments on adult & hatchling hungry
 const frames = [
-  ['small', 'opacity: 0.88 !important; transform: scale(0.40) !important;'],
-  ['mid', 'opacity: 0.55 !important; transform: scale(1.00) !important;'],
-  ['large', 'opacity: 0.22 !important; transform: scale(1.60) !important;']
+  ['small', 'opacity: 0.30 !important; transform: scale(0.75) !important;'],
+  ['large', 'opacity: 0.85 !important; transform: scale(1.20) !important;']
 ];
 
-const frameImgs = [];
-for (const [label, css] of frames) {
-  const forced = adultSvg.replace(
-    '</style>',
-    `.belly-ring { ${css} } .rumble-wave { opacity: 0.85 !important; } </style>`
-  );
-  const png = await renderPng(forced, 'adult');
-  await fs.writeFile(`previews/hungry-adult-${label}.png`, png);
-  frameImgs.push({ label, png });
+for (const st of ['adult', 'hatchling']) {
+  const rawSvg = await fs.readFile(`previews/mood-${st}-hungry.svg`, 'utf8');
+  for (const [label, css] of frames) {
+    const forced = rawSvg.replace(
+      '</style>',
+      `.belly-glow { ${css} } .rumble-wave { opacity: 0.88 !important; } </style>`
+    );
+    const png = await renderPng(forced, st);
+    await fs.writeFile(`previews/hungry-${st}-${label}.png`, png);
+  }
 }
 
-// 2. 4x belly crop for hatchling, young, adult, elder (mid ring)
+// 2. 4x belly crop for hatchling, young, adult, elder (peak glow)
 const bellyComposites = [];
 const stList = ['hatchling', 'young', 'adult', 'elder'];
 const cellW = 260;
@@ -42,7 +41,7 @@ for (let i = 0; i < stList.length; i += 1) {
   const rawSvg = await fs.readFile(`previews/mood-${s}-hungry.svg`, 'utf8');
   const forced = rawSvg.replace(
     '</style>',
-    `.belly-ring { opacity: 0.72 !important; transform: scale(0.95) !important; } .rumble-wave { opacity: 0.88 !important; } </style>`
+    `.belly-glow { opacity: 0.85 !important; transform: scale(1.15) !important; } .rumble-wave { opacity: 0.88 !important; } </style>`
   );
   const fullPng = await renderPng(forced, s);
   const pos = stagesJson[s];

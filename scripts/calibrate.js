@@ -122,3 +122,50 @@ await sharp({
   .toFile('previews/calibration-4x.png');
 
 console.log('Wrote previews/calibration-4x.png');
+
+// 4x belly crops for hatchling, young, adult, elder
+const bellyComposites = [];
+for (let i = 0; i < headNames.length; i += 1) {
+  const name = headNames[i];
+  const meta = manifest[name];
+  const pos = stages[name];
+  const w = Math.round(meta.width * pos.scale);
+  const h = Math.round(meta.height * pos.scale);
+  const imgBuf = await sharp(path.join(ART_DIR, meta.file)).resize(w, h).png().toBuffer();
+
+  const bx = Math.round(pos.belly.x * w);
+  const by = Math.round(pos.belly.y * h);
+  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <line x1="${bx - 9}" y1="${by}" x2="${bx + 9}" y2="${by}" stroke="#FFE600" stroke-width="1.4"/>
+    <line x1="${bx}" y1="${by - 9}" x2="${bx}" y2="${by + 9}" stroke="#FFE600" stroke-width="1.4"/>
+    <circle cx="${bx}" cy="${by}" r="3.5" fill="none" stroke="#FF9900" stroke-width="1"/>
+  </svg>`;
+
+  const marked = await sharp(imgBuf)
+    .composite([{ input: Buffer.from(overlay), left: 0, top: 0 }])
+    .png()
+    .toBuffer();
+
+  const crop = 56;
+  const left = Math.max(0, Math.min(w - crop, bx - Math.round(crop / 2)));
+  const top = Math.max(0, Math.min(h - crop, by - Math.round(crop / 2)));
+  const zoomed = await sharp(marked)
+    .extract({ left, top, width: crop, height: crop })
+    .resize(crop * 4, crop * 4, { kernel: 'lanczos3' })
+    .toBuffer();
+
+  bellyComposites.push({ input: zoomed, left: i * zCell + 8, top: 6 });
+  const lbl = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${zCell}" height="24"><text x="${zCell / 2}" y="17" text-anchor="middle" fill="#FFE600" font-family="monospace" font-size="12" font-weight="700">${name.toUpperCase()} · BELLY</text></svg>`
+  );
+  bellyComposites.push({ input: lbl, left: i * zCell, top: crop * 4 + 10 });
+}
+
+await sharp({
+  create: { width: zCell * headNames.length, height: 56 * 4 + 38, channels: 4, background: '#14080C' }
+})
+  .composite(bellyComposites)
+  .png()
+  .toFile('previews/calibration-belly-4x.png');
+
+console.log('Wrote previews/calibration-belly-4x.png');

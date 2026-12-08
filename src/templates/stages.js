@@ -106,12 +106,7 @@ function sparkles(cx, cy) {
 }
 
 function hungryBellyEffects(bx, by, sceneWidth) {
-  const rings = `<g transform="translate(${bx} ${by})">${[0, -0.4, -0.8]
-    .map(
-      (delay) =>
-        `<circle cx="0" cy="0" r="18" fill="none" stroke="#FFB703" stroke-width="1.6" class="belly-ring" style="animation-delay:${delay}s"/>`
-    )
-    .join('')}</g>`;
+  const glow = `<g transform="translate(${bx} ${by})"><circle cx="0" cy="0" r="24" fill="url(#bellyRumbleGlow)" class="belly-glow"/></g>`;
 
   const waves = `<g class="rumble-wave">
     <path d="M ${bx - 22} ${by - 7} Q ${bx - 26} ${by - 3} ${bx - 22} ${by + 1} Q ${bx - 18} ${by + 5} ${bx - 22} ${by + 9}" fill="none" stroke="#F2C14E" stroke-width="1.5" stroke-linecap="round"/>
@@ -120,8 +115,8 @@ function hungryBellyEffects(bx, by, sceneWidth) {
     <path d="M ${bx + 29} ${by - 4} Q ${bx + 32} ${by} ${bx + 29} ${by + 4}" fill="none" stroke="#FF8800" stroke-width="1.3" stroke-linecap="round"/>
   </g>`;
 
-  const pillX = Math.min(sceneWidth - 82, bx + 28);
-  const pillY = by - 6;
+  const pillX = Math.min(sceneWidth - 82, bx + 34);
+  const pillY = by - 12;
   const pill = `<g transform="translate(${pillX} ${pillY}) rotate(-6)">
     <g class="rumble-pill">
       <rect x="0" y="-12" width="70" height="18" rx="6" fill="#0B0406" fill-opacity="0.86" stroke="#F2C14E" stroke-opacity="0.55" stroke-width="1"/>
@@ -129,7 +124,7 @@ function hungryBellyEffects(bx, by, sceneWidth) {
     </g>
   </g>`;
 
-  return `${rings}${waves}${pill}`;
+  return `${glow}${waves}${pill}`;
 }
 function eggFireEffects(cx, cy, width, height, moodId) {
   if (!['onFire', 'hyper', 'hungry'].includes(moodId)) return '';
