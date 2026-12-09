@@ -379,6 +379,7 @@ export function renderCard({ data, pet, now, timeZone }) {
     .egg-wobble-hard { animation: egg-wobble-hard .7s steps(2,end) infinite; }
     .egg-sleep { transform-origin: 50% 100%; animation: breathe 4.4s ease-in-out infinite; }
     .hunger-bar { animation: hunger-in 1s ease-out both; }
+    .hunger-shimmer { animation: hunger-sweep 4s ease-in-out infinite; }
     .speech-bubble { animation: bubble-in .7s ease-out both; }
     @keyframes happy-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
     @keyframes fly-loop {
@@ -421,6 +422,7 @@ export function renderCard({ data, pet, now, timeZone }) {
     @keyframes egg-wobble { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
     @keyframes egg-wobble-hard { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
     @keyframes hunger-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes hunger-sweep { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(260px); } }
     @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .dragon-breath { animation: dragon-breathe 4.6s ease-in-out infinite; }
     .dragon-breath-slow { animation-duration: 6.8s; }
@@ -469,7 +471,7 @@ export function renderCard({ data, pet, now, timeZone }) {
       .dragon-motion, .wing-flap, .tail-wag, .egg-wobble, .aura, .gem-float,
       .flame, .steam, .smoke, .heart-float, .coin, .flag-wave,
       .cloud, .star, .firefly, .wave, .confetti, .eye-blink, .heart-eyes,
-      .shoulder-flame, .speed-lines, .rumble, .hunger-bar, .speech-bubble {
+      .shoulder-flame, .speed-lines, .rumble, .hunger-bar, .hunger-shimmer, .speech-bubble {
         animation: none !important;
       }
     }
@@ -494,10 +496,9 @@ export function renderCard({ data, pet, now, timeZone }) {
     ${sceneBadges(scene, pet, p, now, timeZone)}
     ${hungerBar({
       x: 191,
-      y: 432,
+      y: 434,
       width: 218,
-      value: pet.hunger,
-      label: pet.mood.short.toUpperCase()
+      value: pet.hunger
     })}
     ${sidebar(data, pet, scene, now, timeZone)}
     ${frame}

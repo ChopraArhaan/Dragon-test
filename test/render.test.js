@@ -72,7 +72,7 @@ test('every stage x mood combination renders valid XML under 250 KB with clean C
 
       const word = pet.mood.short.toUpperCase();
       assert.ok(svg.includes(`MOOD ${word}`), `${stage.id} x ${moodId} missing sidebar MOOD ${word}`);
-      assert.ok(svg.includes(`${word} ${pet.hunger}%`), `${stage.id} x ${moodId} missing hunger ${word} ${pet.hunger}%`);
+      assert.ok(svg.includes(`${pet.hunger}% FED`), `${stage.id} x ${moodId} missing hunger ${pet.hunger}% FED`);
       assert.ok(!svg.includes('mouth-flame') && !svg.includes('mouth-puff'), `${stage.id} x ${moodId} still contains vector flame classes`);
     }
   }

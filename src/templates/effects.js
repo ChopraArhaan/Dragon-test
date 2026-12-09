@@ -2,43 +2,66 @@ import { UI } from './palette.js';
 import { rect, pixelRoundRect, text, pixelCircle } from './primitives.js';
 
 function drumstick(x, y) {
-  return `<g transform="translate(${x} ${y})">${[
-    pixelCircle(0, 0, 6, '#B66B3D', 1),
-    pixelCircle(1, -1, 4, '#D98A55', 1),
-    rect(4, -2, 7, 3, '#FFF0D2'),
-    rect(10, -4, 3, 3, '#FFF0D2'),
-    rect(10, 1, 3, 3, '#FFF0D2')
-  ].join('')}</g>`;
+  return `<g transform="translate(${x} ${y})">
+    <path d="M 1 0 C 3 -4, 9 -4, 11 -1 L 14 -1 C 15.5 -2.5, 17 -1, 15.5 0.5 C 17 2, 15.5 3.5, 14 2 L 11 2 C 9 5, 3 5, 1 1 Z" fill="#FFF0D2" stroke="#3D1D0D" stroke-width="0.8" stroke-linejoin="round"/>
+    <path d="M -5 0 C -5 -5, 3 -6, 6 -2 C 7 0, 7 1, 6 3 C 3 6, -5 5, -5 0 Z" fill="#C9733E" stroke="#3D1D0D" stroke-width="1"/>
+    <path d="M -3 -1.5 C -1 -3.5, 2 -3.5, 4 -1.5" fill="none" stroke="#F0A875" stroke-width="1.2" stroke-linecap="round"/>
+  </g>`;
 }
 
-export function hungerBar({ x, y, width, value, label }) {
-  const segments = 20;
-  const gap = 3;
-  const cell = (width - gap * (segments - 1)) / segments;
-  const filled = Math.round((value / 100) * segments);
-  const color = value >= 60 ? '#63D39A' : value >= 30 ? '#F2C14E' : '#F07167';
-  const cells = Array.from({ length: segments }, (_, index) =>
-    rect(
-      x + index * (cell + gap),
-      y,
-      cell,
-      12,
-      index < filled ? color : '#1A2B42',
-      index < filled ? 'opacity=".95"' : 'opacity=".75"'
-    )
-  ).join('');
-  return `<g class="hunger-bar">${drumstick(x - 18, y + 5)}${text(x + 2, y - 8, 'HUNGER', {
-    size: 10,
-    fill: UI.creamSoft,
-    weight: 700,
-    letter: 1.4
-  })}${text(x + width, y - 8, `${label} ${value}%`, {
-    size: 10,
-    fill: color,
-    weight: 700,
-    anchor: 'end',
-    letter: 0.8
-  })}${pixelRoundRect(x - 3, y - 3, width + 6, 18, 3, '#0A1421', 'opacity=".45"')}${cells}</g>`;
+export function hungerBar({ x, y, width, value }) {
+  const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const h = 8;
+  const r = 4;
+  const fillW = Math.round((pct / 100) * width);
+  const [gradStart, gradEnd, labelColor] =
+    pct >= 60
+      ? ['#6EE7B7', '#22C55E', '#63D39A']
+      : pct >= 30
+        ? ['#FDE68A', '#F59E0B', '#F2C14E']
+        : ['#FCA5A5', '#EF4444', '#F07167'];
+
+  const fillMarkup =
+    fillW > 0
+      ? `<clipPath id="hungerFillClip"><rect x="${x}" y="${y}" width="${fillW}" height="${h}" rx="${r}"/></clipPath>
+        <rect x="${x}" y="${y}" width="${fillW}" height="${h}" rx="${r}" fill="url(#hungerFillGrad)"/>
+        <g clip-path="url(#hungerFillClip)"><rect x="${x - 40}" y="${y}" width="40" height="${h}" fill="url(#hungerShimmerGrad)" class="hunger-shimmer"/></g>`
+      : '';
+
+  return `<g class="hunger-bar">
+    <defs>
+      <linearGradient id="hungerTrackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#08101C"/>
+        <stop offset="100%" stop-color="#132238"/>
+      </linearGradient>
+      <linearGradient id="hungerFillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${gradStart}"/>
+        <stop offset="100%" stop-color="${gradEnd}"/>
+      </linearGradient>
+      <linearGradient id="hungerShimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${drumstick(x - 20, y + 4)}
+    ${text(x + 1, y - 7, 'HUNGER', {
+      size: 10,
+      fill: UI.creamSoft,
+      weight: 700,
+      letter: 1.4
+    })}
+    ${text(x + width, y - 7, `${pct}% FED`, {
+      size: 10,
+      fill: labelColor,
+      weight: 700,
+      anchor: 'end',
+      letter: 0.8
+    })}
+    <rect x="${x}" y="${y}" width="${width}" height="${h}" rx="${r}" fill="url(#hungerTrackGrad)" stroke="#293E5C" stroke-width="1"/>
+    <path d="M ${x + r} ${y + 1} H ${x + width - r}" stroke="#04080F" stroke-width="1" opacity="0.65" stroke-linecap="round"/>
+    ${fillMarkup}
+  </g>`;
 }
 
 export function confetti() {
