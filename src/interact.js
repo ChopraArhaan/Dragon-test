@@ -147,15 +147,27 @@ export function applyInteraction({
   };
 }
 
+function argValue(flag) {
+  const idx = process.argv.indexOf(flag);
+  return idx !== -1 && idx + 1 < process.argv.length ? process.argv[idx + 1] : undefined;
+}
+
 async function runCli() {
-  const statePath = path.resolve(process.env.PET_STATE || 'assets/pet-state.json');
+  const isMock = process.argv.includes('--mock-issue');
+  const defaultState = isMock ? 'previews/mock/pet-state.json' : 'assets/pet-state.json';
+  const statePath = path.resolve(process.env.PET_STATE || defaultState);
   const previous = await readState(statePath);
+  const owner = process.env.REPO_OWNER || process.env.GITHUB_REPOSITORY_OWNER || (isMock ? 'octocat' : '');
+  const actor = argValue('--actor') ?? process.env.ISSUE_AUTHOR ?? (isMock ? owner : '');
+  const title = argValue('--title') ?? process.env.ISSUE_TITLE ?? (isMock ? '[dragon:pet] Pet the dragon' : '');
+  const body = argValue('--body') ?? process.env.ISSUE_BODY ?? '';
+
   const result = applyInteraction({
-    actor: process.env.ISSUE_AUTHOR,
-    owner: process.env.REPO_OWNER || process.env.GITHUB_REPOSITORY_OWNER,
+    actor,
+    owner,
     allowVisitors: process.env.PET_ALLOW_VISITORS === 'true',
-    title: process.env.ISSUE_TITLE,
-    body: process.env.ISSUE_BODY,
+    title,
+    body,
     state: previous,
     now: new Date()
   });
@@ -175,7 +187,7 @@ async function runCli() {
 }
 
 if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('interact.js')) {
-  if (process.env.ISSUE_TITLE !== undefined) {
+  if (process.argv.includes('--mock-issue') || process.env.ISSUE_TITLE !== undefined) {
     await runCli();
   }
 }

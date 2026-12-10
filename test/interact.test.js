@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { sanitizeName, parseIssueAction, applyInteraction } from '../src/interact.js';
+import { derivePet } from '../src/pet.js';
+import { renderCard } from '../src/templates/card.js';
+import { validateSvg } from '../src/svg-check.js';
 
 test('sanitizeName allows [A-Za-z0-9 _-] and caps at 20 chars', () => {
   assert.equal(sanitizeName('  Smaug_the-1st!! <script>  '), 'Smaug_the-1st script');
@@ -74,4 +78,38 @@ test('applyInteraction rate-limits to one interaction per user per hour', () => 
     now: t2
   });
   assert.equal(third.ok, true);
+});
+
+test('hostile inputs: XML/HTML injection, very long names, unicode tricks, unknown actions', async () => {
+  // XML/HTML injection stripped by sanitizeName
+  const injected = sanitizeName('</text><script>alert(1)</script>');
+  assert.ok(!/[<>\/()]/.test(injected));
+  assert.ok(injected.length <= 20);
+
+  // Very long name capped at 20 chars
+  assert.equal(sanitizeName('Dragon'.repeat(20)).length, 20);
+
+  // Unicode tricks (zero-width space, RTL override, emoji, accents) stripped
+  assert.equal(sanitizeName('Dr\u200Bagon\u202E 🔥 élan'), 'Dragon lan');
+
+  // Unknown actions rejected
+  assert.equal(parseIssueAction('[dragon:exec] rm -rf /'), null);
+  const badAction = applyInteraction({
+    actor: 'ChopraArhaan',
+    owner: 'ChopraArhaan',
+    title: '[dragon:unknown]',
+    state: null
+  });
+  assert.equal(badAction.ok, false);
+  assert.equal(badAction.reason, 'invalid_action');
+
+  // Even if petName in state were tampered with raw XML, renderCard escapes it safely
+  const fixture = JSON.parse(await fs.readFile('test/fixtures/github-data.json', 'utf8'));
+  const now = new Date('2026-12-02T12:00:00Z');
+  const pet = derivePet(fixture, { schemaVersion: 1, petName: '</text><script>' }, now);
+  const svg = renderCard({ data: fixture, pet, now, timeZone: 'UTC' });
+  const check = validateSvg(svg, { maxBytes: 250 * 1024 });
+  assert.ok(check.ok, check.errors.join('; '));
+  assert.ok(!svg.includes('<script>'));
+  assert.ok(svg.includes('&lt;/TEXT&gt;&lt;SCRIPT&gt;') || svg.includes('&lt;/text&gt;&lt;script&gt;'));
 });
