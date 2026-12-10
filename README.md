@@ -74,15 +74,20 @@ Replace `ChopraArhaan/Dragon-test` with your own `<username>/<repo>`.
 Because GitHub READMEs cannot run JavaScript, **Feed**, **Pet**, and **Name**
 open pre-filled issue templates handled by `.github/workflows/interact.yml`:
 
-- **Feed** (`[dragon:feed]`): adds `+25` hunger for 24 hours.
-- **Pet** (`[dragon:pet]`): records a recent pet in `assets/pet-state.json`.
+- **Feed** (`[dragon:feed]`): adds `+25` hunger for 24 hours (clamped at `100%`).
+- **Pet** (`[dragon:pet]`): records `pettedAt` in `assets/pet-state.json`.
 - **Name** (`[dragon:name]`): sets a custom name (sanitized to `[A-Za-z0-9 _-]`,
   max 20 chars), overriding the default **VYRAK**.
-- **Access & rate limit**: only the repository owner is accepted unless
-  repository variable `PET_ALLOW_VISITORS=true` is set. Limited to one
-  interaction per user per hour. The workflow updates `assets/pet-state.json`,
-  regenerates and validates `assets/pet.svg`, commits, comments, and closes the
-  issue.
+- **Who can use them:** Only the repository owner is accepted by default. Set
+  repository variable `PET_ALLOW_VISITORS=true` to allow other GitHub users.
+  All users are rate-limited to one interaction per user per hour.
+- **How updates appear (cache delay):** When an issue is opened,
+  `.github/workflows/interact.yml` runs `src/interact.js` (via `env:`, never
+  interpolating untrusted text into shell commands), regenerates and validates
+  `assets/pet.svg`, commits, comments on the issue, and closes it. GitHub's
+  `camo` image proxy caches profile README images, so the updated card may take
+  a few minutes to appear on your profile (or bump `?v=` in the `<img>` URL to
+  bust the cache immediately).
 
 ## 3. Art pipeline
 
